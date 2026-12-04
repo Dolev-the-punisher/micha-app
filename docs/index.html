@@ -236,7 +236,7 @@ function renderScan(s) {
   if (!s || !s.good) { $('scanBody').innerHTML = '<div class="card empty">עוד אין סריקה</div>'; $('scanInfo').textContent = ''; return; }
   const c = s.counts || {};
   $('scanInfo').textContent = `נרות של ${s.candle_date} · ${s.scanned} מניות · עמודה מלאה ${c['עמודה מלאה'] || 0}, כמעט מלאה ${c['כמעט מלאה'] || 0} · עברו ${s.good.length}`;
-  $('hdr').textContent = 'סריקה: ' + s.made;
+  $('hdr').textContent = 'סריקה: ' + new Date(s.made.replace(' ', 'T') + 'Z').toLocaleString('he-IL', {timeZone: 'Asia/Jerusalem', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
   let html = '';
   for (const [, title, test] of SECTIONS) {
     const rows = s.good.filter(test);
