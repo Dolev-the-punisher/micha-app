@@ -1,19 +1,19 @@
 {
  "universe": "all",
- "scanned": 2297,
+ "scanned": 2296,
  "counts": {
-  "אין עמודה": 2285,
+  "אין עמודה": 2284,
   "כמעט מלאה": 12
  },
  "candle_date": "2026-12-03",
- "made": "2026-12-04 12:33",
+ "made": "2026-12-04 18:50",
  "good": [
   {
    "symbol": "HMN",
    "date": "2026-12-03",
    "close": 50.35,
-   "now": 50.35,
-   "live": false,
+   "now": 50.52,
+   "live": true,
    "bulls": 5,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -72,8 +72,8 @@
    "symbol": "GNK",
    "date": "2026-12-03",
    "close": 23.37,
-   "now": 23.37,
-   "live": false,
+   "now": 23.78,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -132,8 +132,8 @@
    "symbol": "GCMG",
    "date": "2026-12-03",
    "close": 13.54,
-   "now": 13.54,
-   "live": false,
+   "now": 13.35,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -192,8 +192,8 @@
    "symbol": "CHEF",
    "date": "2026-12-03",
    "close": 106.97,
-   "now": 106.97,
-   "live": false,
+   "now": 106.99,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -252,8 +252,8 @@
    "symbol": "LMT",
    "date": "2026-12-03",
    "close": 618.28,
-   "now": 618.28,
-   "live": false,
+   "now": 623.87,
+   "live": true,
    "bulls": 4,
    "bears": 1,
    "status": "אין עמודה",
@@ -312,8 +312,8 @@
    "symbol": "LMRI",
    "date": "2026-12-03",
    "close": 15.07,
-   "now": 15.07,
-   "live": false,
+   "now": 14.86,
+   "live": true,
    "bulls": 4,
    "bears": 1,
    "status": "אין עמודה",
@@ -372,8 +372,8 @@
    "symbol": "PAY",
    "date": "2026-12-03",
    "close": 34.46,
-   "now": 34.46,
-   "live": false,
+   "now": 34.65,
+   "live": true,
    "bulls": 4,
    "bears": 1,
    "status": "אין עמודה",
@@ -429,71 +429,11 @@
    "exchange": "NYSE"
   },
   {
-   "symbol": "JBLU",
-   "date": "2026-12-03",
-   "close": 4.03,
-   "now": 4.03,
-   "live": false,
-   "bulls": 4,
-   "bears": 1,
-   "status": "אין עמודה",
-   "stage": 3,
-   "stage_text": "שלב 3 - מתחילה להסתובב",
-   "size": "סה\"כ כ-50% מהסכום המתוכנן",
-   "turn": false,
-   "items": {
-    "candle": [
-     0,
-     "אין תצורה ברורה"
-    ],
-    "trend": [
-     1,
-     "20 ימים +13.2%, 5 ימים +6.6%"
-    ],
-    "volume": [
-     1,
-     "עלייה על ווליום עולה"
-    ],
-    "sma20": [
-     -1,
-     "+1.2 ATR מהממוצע (+7.6%)"
-    ],
-    "gaps": [
-     1,
-     "גאפ פתוח מעל 4.50"
-    ],
-    "levels": [
-     1,
-     "נבדקה תמיכה 3.86 (פיבונאצ'י 38.2%) והחזיקה"
-    ],
-    "cci": [
-     0,
-     "148"
-    ]
-   },
-   "kind": "breakout",
-   "kind_text": "קניית פריצה",
-   "entry": 4.12,
-   "stop": 3.99,
-   "stop_pct": 3.2,
-   "tp1": 4.39,
-   "tp2": 4.75,
-   "rr": 2.0,
-   "worth": true,
-   "distance": 2.3,
-   "support": 3.86,
-   "gain1": 6.4,
-   "earnings": "2027-01-26",
-   "earnings_time": "",
-   "reason": null,
-   "exchange": "NASDAQ"
-  },
-  {
    "symbol": "NRP",
    "date": "2026-12-03",
    "close": 119.3,
-   "now": 119.3,
-   "live": false,
+   "now": 118.25,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -552,8 +492,8 @@
    "symbol": "NYT",
    "date": "2026-12-03",
    "close": 71.86,
-   "now": 71.86,
-   "live": false,
+   "now": 73.5,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -609,71 +549,11 @@
    "exchange": "NYSE"
   },
   {
-   "symbol": "APO",
-   "date": "2026-12-03",
-   "close": 124.28,
-   "now": 124.28,
-   "live": false,
-   "bulls": 2,
-   "bears": 1,
-   "status": "אין עמודה",
-   "stage": 3,
-   "stage_text": "שלב 3 - מתחילה להסתובב",
-   "size": "סה\"כ כ-50% מהסכום המתוכנן",
-   "turn": false,
-   "items": {
-    "candle": [
-     0,
-     "אין תצורה ברורה"
-    ],
-    "trend": [
-     1,
-     "20 ימים +1.2%, 5 ימים +3.2%"
-    ],
-    "volume": [
-     -1,
-     "עלייה על ווליום יורד - עלייה חלשה"
-    ],
-    "sma20": [
-     0,
-     "+0.9 ATR מהממוצע (+3.4%)"
-    ],
-    "gaps": [
-     0,
-     "אין גאפ פתוח"
-    ],
-    "levels": [
-     1,
-     "נבדקה תמיכה 120.08 (פיבונאצ'י 38.2%) והחזיקה"
-    ],
-    "cci": [
-     0,
-     "63"
-    ]
-   },
-   "kind": "breakout",
-   "kind_text": "קניית פריצה",
-   "entry": 125.77,
-   "stop": 123.02,
-   "stop_pct": 2.2,
-   "tp1": 131.27,
-   "tp2": null,
-   "rr": 2.0,
-   "worth": true,
-   "distance": 1.2,
-   "support": 120.08,
-   "gain1": 4.4,
-   "earnings": "2027-02-08",
-   "earnings_time": "",
-   "reason": null,
-   "exchange": "NYSE"
-  },
-  {
    "symbol": "AHCO",
    "date": "2026-12-03",
    "close": 7.74,
-   "now": 7.74,
-   "live": false,
+   "now": 7.84,
+   "live": true,
    "bulls": 2,
    "bears": 1,
    "status": "אין עמודה",
@@ -727,66 +607,6 @@
    "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
-  },
-  {
-   "symbol": "CW",
-   "date": "2026-12-03",
-   "close": 481.85,
-   "now": 481.85,
-   "live": false,
-   "bulls": 2,
-   "bears": 1,
-   "status": "אין עמודה",
-   "stage": 2,
-   "stage_text": "שלב 2 - מתייצבת על רצפה",
-   "size": "סה\"כ 20%-30% מהסכום המתוכנן",
-   "turn": false,
-   "items": {
-    "candle": [
-     0,
-     "doji"
-    ],
-    "trend": [
-     1,
-     "20 ימים +6.6%, 5 ימים +7.8%"
-    ],
-    "volume": [
-     1,
-     "עלייה על ווליום עולה"
-    ],
-    "sma20": [
-     -1,
-     "+1.2 ATR מהממוצע (+4.1%)"
-    ],
-    "gaps": [
-     0,
-     "גאפ פתוח מעל 533.80, מתחת 464.70"
-    ],
-    "levels": [
-     0,
-     "תמיכה 435.28, התנגדות 494.39"
-    ],
-    "cci": [
-     0,
-     "152"
-    ]
-   },
-   "kind": "breakout",
-   "kind_text": "קניית פריצה",
-   "entry": 496.05,
-   "stop": 477.17,
-   "stop_pct": 3.8,
-   "tp1": 533.8,
-   "tp2": 576.13,
-   "rr": 2.0,
-   "worth": true,
-   "distance": 2.9,
-   "support": 435.28,
-   "gain1": 7.6,
-   "earnings": "2027-02-10",
-   "earnings_time": "",
-   "reason": null,
-   "exchange": "NYSE"
   }
  ],
  "out": [
@@ -794,8 +614,8 @@
    "symbol": "AYI",
    "date": "2026-12-03",
    "close": 333.43,
-   "now": 333.43,
-   "live": false,
+   "now": 332.82,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -853,8 +673,8 @@
    "symbol": "NHP",
    "date": "2026-12-03",
    "close": 15.9,
-   "now": 15.9,
-   "live": false,
+   "now": 16.06,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -912,8 +732,8 @@
    "symbol": "CALY",
    "date": "2026-12-03",
    "close": 17.28,
-   "now": 17.28,
-   "live": false,
+   "now": 17.9,
+   "live": true,
    "bulls": 5,
    "bears": 1,
    "status": "אין עמודה",
@@ -971,8 +791,8 @@
    "symbol": "MCRI",
    "date": "2026-12-03",
    "close": 105.54,
-   "now": 105.54,
-   "live": false,
+   "now": 106.06,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -1030,8 +850,8 @@
    "symbol": "AUPH",
    "date": "2026-12-03",
    "close": 14.87,
-   "now": 14.87,
-   "live": false,
+   "now": 14.91,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -1083,14 +903,14 @@
    "gain1": 6.6,
    "earnings": "2027-03-01",
    "earnings_time": "",
-   "reason": "הכניסה רחוקה (-3.1% מהמחיר)"
+   "reason": "ברחה - עברה חצי מהדרך ליעד 1"
   },
   {
    "symbol": "CBL",
    "date": "2026-12-03",
    "close": 50.09,
-   "now": 50.09,
-   "live": false,
+   "now": 50.62,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -1148,8 +968,8 @@
    "symbol": "ANIP",
    "date": "2026-12-03",
    "close": 72.27,
-   "now": 72.27,
-   "live": false,
+   "now": 73.59,
+   "live": true,
    "bulls": 5,
    "bears": 1,
    "status": "אין עמודה",
@@ -1207,8 +1027,8 @@
    "symbol": "CTVA",
    "date": "2026-12-03",
    "close": 8.29,
-   "now": 8.29,
-   "live": false,
+   "now": 8.23,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -1260,14 +1080,14 @@
    "gain1": 10.7,
    "earnings": "2027-02-02",
    "earnings_time": "",
-   "reason": "ברחה - עברה חצי מהדרך ליעד 1"
+   "reason": "הכניסה רחוקה (-4.5% מהמחיר)"
   },
   {
    "symbol": "VIRT",
    "date": "2026-12-03",
    "close": 59.6,
-   "now": 59.6,
-   "live": false,
+   "now": 60.46,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -1325,8 +1145,8 @@
    "symbol": "MBLY",
    "date": "2026-12-03",
    "close": 5.04,
-   "now": 5.04,
-   "live": false,
+   "now": 4.68,
+   "live": true,
    "bulls": 4,
    "bears": 0,
    "status": "כמעט מלאה",
@@ -1378,14 +1198,14 @@
    "gain1": 35.9,
    "earnings": "2027-01-28",
    "earnings_time": "",
-   "reason": "הכניסה רחוקה (-12.9% מהמחיר)"
+   "reason": "הכניסה רחוקה (-6.2% מהמחיר)"
   },
   {
    "symbol": "ULS",
    "date": "2026-12-03",
    "close": 82.24,
-   "now": 82.24,
-   "live": false,
+   "now": 82.62,
+   "live": true,
    "bulls": 4,
    "bears": 1,
    "status": "אין עמודה",
@@ -1440,11 +1260,70 @@
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
+   "symbol": "JBLU",
+   "date": "2026-12-03",
+   "close": 4.03,
+   "now": 3.89,
+   "live": true,
+   "bulls": 4,
+   "bears": 1,
+   "status": "אין עמודה",
+   "stage": 3,
+   "stage_text": "שלב 3 - מתחילה להסתובב",
+   "size": "סה\"כ כ-50% מהסכום המתוכנן",
+   "turn": false,
+   "items": {
+    "candle": [
+     0,
+     "אין תצורה ברורה"
+    ],
+    "trend": [
+     1,
+     "20 ימים +13.2%, 5 ימים +6.6%"
+    ],
+    "volume": [
+     1,
+     "עלייה על ווליום עולה"
+    ],
+    "sma20": [
+     -1,
+     "+1.2 ATR מהממוצע (+7.6%)"
+    ],
+    "gaps": [
+     1,
+     "גאפ פתוח מעל 4.50"
+    ],
+    "levels": [
+     1,
+     "נבדקה תמיכה 3.86 (פיבונאצ'י 38.2%) והחזיקה"
+    ],
+    "cci": [
+     0,
+     "148"
+    ]
+   },
+   "kind": "breakout",
+   "kind_text": "קניית פריצה",
+   "entry": 4.12,
+   "stop": 3.99,
+   "stop_pct": 3.2,
+   "tp1": 4.39,
+   "tp2": 4.75,
+   "rr": 2.0,
+   "worth": true,
+   "distance": 2.3,
+   "support": 3.86,
+   "gain1": 6.4,
+   "earnings": "2027-01-26",
+   "earnings_time": "",
+   "reason": "המחיר כבר מתחת לסטופ"
+  },
+  {
    "symbol": "CNX",
    "date": "2026-12-03",
    "close": 36.18,
-   "now": 36.18,
-   "live": false,
+   "now": 35.83,
+   "live": true,
    "bulls": 4,
    "bears": 1,
    "status": "אין עמודה",
@@ -1502,8 +1381,8 @@
    "symbol": "VTRS",
    "date": "2026-12-03",
    "close": 19.87,
-   "now": 19.87,
-   "live": false,
+   "now": 20.4,
+   "live": true,
    "bulls": 3,
    "bears": 0,
    "status": "אין עמודה",
@@ -1561,8 +1440,8 @@
    "symbol": "LBTYK",
    "date": "2026-12-03",
    "close": 10.35,
-   "now": 10.35,
-   "live": false,
+   "now": 10.5,
+   "live": true,
    "bulls": 3,
    "bears": 0,
    "status": "אין עמודה",
@@ -1620,8 +1499,8 @@
    "symbol": "PAG",
    "date": "2026-12-03",
    "close": 213.45,
-   "now": 213.45,
-   "live": false,
+   "now": 213.63,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -1679,8 +1558,8 @@
    "symbol": "CSWC",
    "date": "2026-12-03",
    "close": 23.83,
-   "now": 23.83,
-   "live": false,
+   "now": 23.85,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -1738,8 +1617,8 @@
    "symbol": "VMRK",
    "date": "2026-12-03",
    "close": 65.44,
-   "now": 65.44,
-   "live": false,
+   "now": 66.55,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -1797,8 +1676,8 @@
    "symbol": "SHC",
    "date": "2026-12-03",
    "close": 16.6,
-   "now": 16.6,
-   "live": false,
+   "now": 16.73,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -1856,8 +1735,8 @@
    "symbol": "SBLK",
    "date": "2026-12-03",
    "close": 27.65,
-   "now": 27.65,
-   "live": false,
+   "now": 28.08,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -1915,8 +1794,8 @@
    "symbol": "FSK",
    "date": "2026-12-03",
    "close": 11.53,
-   "now": 11.53,
-   "live": false,
+   "now": 11.45,
+   "live": true,
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
@@ -1974,8 +1853,8 @@
    "symbol": "FRMEP",
    "date": "2026-12-03",
    "close": 25.18,
-   "now": 25.18,
-   "live": false,
+   "now": 24.98,
+   "live": true,
    "bulls": 2,
    "bears": 1,
    "status": "אין עמודה",
@@ -2032,8 +1911,8 @@
    "symbol": "CASY",
    "date": "2026-12-03",
    "close": 710.59,
-   "now": 710.59,
-   "live": false,
+   "now": 716.46,
+   "live": true,
    "bulls": 2,
    "bears": 1,
    "status": "אין עמודה",
@@ -2088,11 +1967,129 @@
    "reason": "דוח ב-2026-12-08"
   },
   {
+   "symbol": "APO",
+   "date": "2026-12-03",
+   "close": 124.28,
+   "now": 122.33,
+   "live": true,
+   "bulls": 2,
+   "bears": 1,
+   "status": "אין עמודה",
+   "stage": 3,
+   "stage_text": "שלב 3 - מתחילה להסתובב",
+   "size": "סה\"כ כ-50% מהסכום המתוכנן",
+   "turn": false,
+   "items": {
+    "candle": [
+     0,
+     "אין תצורה ברורה"
+    ],
+    "trend": [
+     1,
+     "20 ימים +1.2%, 5 ימים +3.2%"
+    ],
+    "volume": [
+     -1,
+     "עלייה על ווליום יורד - עלייה חלשה"
+    ],
+    "sma20": [
+     0,
+     "+0.9 ATR מהממוצע (+3.4%)"
+    ],
+    "gaps": [
+     0,
+     "אין גאפ פתוח"
+    ],
+    "levels": [
+     1,
+     "נבדקה תמיכה 120.08 (פיבונאצ'י 38.2%) והחזיקה"
+    ],
+    "cci": [
+     0,
+     "63"
+    ]
+   },
+   "kind": "breakout",
+   "kind_text": "קניית פריצה",
+   "entry": 125.77,
+   "stop": 123.02,
+   "stop_pct": 2.2,
+   "tp1": 131.27,
+   "tp2": null,
+   "rr": 2.0,
+   "worth": true,
+   "distance": 1.2,
+   "support": 120.08,
+   "gain1": 4.4,
+   "earnings": "2027-02-08",
+   "earnings_time": "",
+   "reason": "המחיר כבר מתחת לסטופ"
+  },
+  {
+   "symbol": "CW",
+   "date": "2026-12-03",
+   "close": 481.85,
+   "now": 473.67,
+   "live": true,
+   "bulls": 2,
+   "bears": 1,
+   "status": "אין עמודה",
+   "stage": 2,
+   "stage_text": "שלב 2 - מתייצבת על רצפה",
+   "size": "סה\"כ 20%-30% מהסכום המתוכנן",
+   "turn": false,
+   "items": {
+    "candle": [
+     0,
+     "doji"
+    ],
+    "trend": [
+     1,
+     "20 ימים +6.6%, 5 ימים +7.8%"
+    ],
+    "volume": [
+     1,
+     "עלייה על ווליום עולה"
+    ],
+    "sma20": [
+     -1,
+     "+1.2 ATR מהממוצע (+4.1%)"
+    ],
+    "gaps": [
+     0,
+     "גאפ פתוח מעל 533.80, מתחת 464.70"
+    ],
+    "levels": [
+     0,
+     "תמיכה 435.28, התנגדות 494.39"
+    ],
+    "cci": [
+     0,
+     "152"
+    ]
+   },
+   "kind": "breakout",
+   "kind_text": "קניית פריצה",
+   "entry": 496.05,
+   "stop": 477.17,
+   "stop_pct": 3.8,
+   "tp1": 533.8,
+   "tp2": 576.13,
+   "rr": 2.0,
+   "worth": true,
+   "distance": 2.9,
+   "support": 435.28,
+   "gain1": 7.6,
+   "earnings": "2027-02-10",
+   "earnings_time": "",
+   "reason": "המחיר כבר מתחת לסטופ"
+  },
+  {
    "symbol": "NPO",
    "date": "2026-12-03",
    "close": 280.37,
-   "now": 280.37,
-   "live": false,
+   "now": 275.98,
+   "live": true,
    "bulls": 2,
    "bears": 1,
    "status": "אין עמודה",
