@@ -192,7 +192,7 @@ a{color:var(--accent)}
   <div class="form">
     <label>תאריך</label><input id="sDate" type="date">
     <label>מחיר המכירה</label><input id="sPrice" type="number" step="0.01" inputmode="decimal">
-    <label>מספר מניות</label><input id="sShares" type="number" step="0.0001" inputmode="decimal">
+    <label id="sSharesL">מספר מניות</label><input id="sShares" type="number" step="0.0001" inputmode="decimal">
     <label>סיבה</label><select id="sWhy"><option>יעד 1</option><option>יעד 2</option><option>סטופ</option><option>סטופ נגרר</option><option>אחר</option></select>
   </div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b" onclick="sellDlg.close()">ביטול</button><button class="b primary" id="sSave">שמור</button></div>
@@ -485,9 +485,12 @@ async function renderJournal(have) {
   $('posMsg').textContent = all.dates.length ? `מחירי סגירה של ${all.dates[all.dates.length - 1]}` : '';
   const open = J.trades.filter(t => t.status === 'open').map(t => live(t, all));
   POS = Object.fromEntries(open.map(t => [t.id, t]));
-  const realized = J.trades.reduce((a, t) => a + t.sells.reduce((b, s) => b + s.shares * (s.price - t.entry), 0), 0);
-  $('posStats').innerHTML = [['פתוחות', open.length], ['מושקע', usd(open.reduce((a, t) => a + t.held * t.entry, 0), 1)],
-    ['רווח פתוח', usd(open.reduce((a, t) => a + (t.pnl || 0), 0))], ['רווח ממומש', usd(realized)]]
+  const money = J.trades.filter(t => !t.pct), realized = money.reduce((a, t) => a + t.sells.reduce((b, s) => b + s.shares * (s.price - t.entry), 0), 0);
+  const withPrice = open.filter(t => t.pnl_pct != null), avg = withPrice.length ? withPrice.reduce((x, t) => x + t.pnl_pct, 0) / withPrice.length : null;
+  const stats = [['פתוחות', open.length], ['ממוצע פתוחות', pct(avg)]];
+  if (money.length) stats.push(['מושקע', usd(open.filter(t => !t.pct).reduce((a, t) => a + t.held * t.entry, 0), 1)],
+    ['רווח פתוח', usd(open.filter(t => !t.pct).reduce((a, t) => a + (t.pnl || 0), 0))], ['רווח ממומש', usd(realized)]);
+  $('posStats').innerHTML = stats
     .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
   $('posBody').innerHTML = open.length ? open.map(posCard).join('') : '<div class="card empty">אין עסקאות פתוחות. כשאתה קונה, לוחצים על "קניתי" ליד המניה בסריקה.</div>';
   renderEarnings(open, all);
@@ -517,8 +520,9 @@ function posCard(t) {
   const cell = (l, v, d) => `<div><div class="l">${l}</div><span class="n">${f2(v)}</span> ${d != null ? pct(d) : ''}</div>`;
   return `<div class="card">
     <div class="row between"><div class="row">${symLink(t.symbol)} ${stageChip(t.stage_now, t.size)}</div>
-      <div class="row"><span class="n" style="font-weight:700">${f2(t.now)}</span> ${usd(t.pnl)} ${pct(t.pnl_pct)}</div></div>
-    <div class="muted">נקנתה ${t.date} · ${t.held} מניות ב-${f2(t.entry)}${t.sells.length ? ` · נמכרו ${+(t.shares - t.held).toFixed(4)}` : ''}</div>
+      <div class="row"><span class="n" style="font-weight:700">${f2(t.now)}</span> ${t.pct ? '' : usd(t.pnl)} ${pct(t.pnl_pct)}</div></div>
+    <div class="muted">${t.pct ? `נקנתה ${t.date} ב-${f2(t.entry)} · מעקב באחוזים בלבד${t.sells.length ? ` · נמכרו ${Math.round((1 - t.held) * 100)}%` : ''}`
+      : `נקנתה ${t.date} · ${t.held} מניות ב-${f2(t.entry)}${t.sells.length ? ` · נמכרו ${+(t.shares - t.held).toFixed(4)}` : ''}`}</div>
     <div class="grid">${cell('סטופ', t.stop, t.to_stop)}${cell('יעד 1', t.tp1, t.to_tp1)}${cell('יעד 2', t.tp2, t.to_tp2)}
       <div><div class="l">עמודה עכשיו</div><span class="n">${t.column_now || '-'}</span></div>${cell('שיא מאז', t.hi)}</div>
     ${(t.advice || []).map(([k, m]) => `<div class="msg ${k}">${m}</div>`).join('')}
@@ -536,6 +540,7 @@ function openSell(id) {
   $('sDate').value = today(); $('sPrice').value = SELL.now ?? '';
   const half = SELL.tp1_hit && !SELL.sells.length;
   $('sShares').value = half ? (SELL.held / 2).toFixed(4) : SELL.held;
+  $('sSharesL').textContent = SELL.pct ? 'חלק מהפוזיציה (0.5 = חצי)' : 'מספר מניות';
   $('sWhy').value = half ? 'יעד 1' : SELL.now <= SELL.stop ? 'סטופ' : 'אחר';
   sellDlg.showModal();
 }
@@ -567,12 +572,13 @@ function renderHistory() {
     const cost = t.shares * t.entry, got = t.sells.reduce((a, s) => a + s.shares * s.price, 0);
     return {...t, cost, got, pnl: got - cost, pnl_pct: (got / cost - 1) * 100, closed: t.sells.map(s => s.date).sort().pop()};
   }).sort((a, b) => b.closed.localeCompare(a.closed));
-  const total = closed.reduce((a, t) => a + t.pnl, 0), wins = closed.filter(t => t.pnl > 0).length;
+  const total = closed.filter(t => !t.pct).reduce((a, t) => a + t.pnl, 0), wins = closed.filter(t => t.pnl > 0).length;
   $('histStats').innerHTML = [['נסגרו', closed.length], ['רווח/הפסד כולל', usd(total)], ['הצלחה', closed.length ? Math.round(100 * wins / closed.length) + '%' : '-']]
     .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
   $('histBody').innerHTML = closed.length ? closed.map(t => `<div class="card">
-    <div class="row between"><div class="row">${symLink(t.symbol)} <span class="muted">${t.date} עד ${t.closed}</span></div><div class="row">${usd(t.pnl)} ${pct(t.pnl_pct)}</div></div>
-    <div class="muted">קנייה ${+t.shares.toFixed(4)} ב-${f2(t.entry)} · ${t.sells.map(s => `מכירה ${+s.shares.toFixed(4)} ב-${f2(s.price)} (${esc(s.why)})`).join(' · ')}</div>
+    <div class="row between"><div class="row">${symLink(t.symbol)} <span class="muted">${t.date} עד ${t.closed}</span></div><div class="row">${t.pct ? '' : usd(t.pnl)} ${pct(t.pnl_pct)}</div></div>
+    <div class="muted">${t.pct ? `קנייה ב-${f2(t.entry)} · ${t.sells.map(s => `מכירה של ${Math.round(s.shares * 100)}% ב-${f2(s.price)} (${esc(s.why)})`).join(' · ')}`
+      : `קנייה ${+t.shares.toFixed(4)} ב-${f2(t.entry)} · ${t.sells.map(s => `מכירה ${+s.shares.toFixed(4)} ב-${f2(s.price)} (${esc(s.why)})`).join(' · ')}`}</div>
     <div class="row" style="margin-top:6px"><button class="b small" onclick="delTrade('${t.id}')">מחיקה</button></div></div>`).join('')
     : '<div class="card empty">עוד אין עסקאות סגורות</div>';
 }
