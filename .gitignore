@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+micha_app_data/*
+!micha_app_data/universe.txt

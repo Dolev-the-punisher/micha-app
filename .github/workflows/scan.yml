@@ -1,0 +1,29 @@
+name: scan
+on:
+  schedule:
+    - cron: "15 22 * * 1-5"     # after the US close (22:15 UTC = 00:15 Israel, both summer and winter)
+  workflow_dispatch:             # the app's "scan now" button
+permissions:
+  contents: write
+concurrency: scan
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python cloud_scan.py
+        env:
+          PYTHONIOENCODING: utf-8
+      - name: publish
+        run: |
+          git config user.name "micha-scan"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data micha_app_data/universe.txt
+          git commit -m "scan $(date -u +%F)" || exit 0
+          git pull --rebase && git push

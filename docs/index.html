@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#185fa5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מיכה 20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>מיכה 20</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--line:#e4e2dc;--text:#1f1f1d;--muted:#6b6a65;--accent:#185fa5;--accent-bg:#e6f1fb;
+--ok:#3b6d11;--ok-bg:#eaf3de;--warn:#854f0b;--warn-bg:#faeeda;--bad:#a32d2d;--bad-bg:#fcebeb;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--line:#333331;--text:#ececea;--muted:#9a9993;
+--accent:#85b7eb;--accent-bg:#0c2f52;--ok:#97c459;--ok-bg:#1d3308;--warn:#ef9f27;--warn-bg:#3b2504;--bad:#f09595;--bad-bg:#4a1414}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;padding:10px 4px;color:var(--muted)}
+nav button.on{color:var(--accent);font-weight:700}
+main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+button.b,input,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:9px;padding:8px 12px}
+button.b{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){button.primary{color:#0b1b2b}}
+button.small{padding:4px 11px;font-size:13px}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:15px;margin:16px 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.sym{font-weight:800;direction:ltr;unicode-bidi:isolate;font-size:16px}
+.sym a{color:var(--accent);text-decoration:none}
+.n{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.chip{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:700}
+.s1{background:var(--bad-bg);color:var(--bad)}.s2{background:var(--warn-bg);color:var(--warn)}
+.s3{background:var(--accent-bg);color:var(--accent)}.s4{background:var(--ok-bg);color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px 10px;margin:10px 0 8px}
+.grid .l{color:var(--muted);font-size:12px}
+.msg{padding:8px 10px;border-radius:9px;margin:5px 0;font-size:14px}
+.msg.danger{background:var(--bad-bg);color:var(--bad)}.msg.warning{background:var(--warn-bg);color:var(--warn)}
+.msg.success{background:var(--ok-bg);color:var(--ok)}.msg.info{background:var(--bg);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.stat .l{color:var(--muted);font-size:12px}.stat .v{font-size:20px;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:14px;padding:18px;width:min(480px,94vw);background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.form{display:grid;grid-template-columns:120px 1fr;gap:8px 10px;align-items:center}
+.form input,.form select{width:100%}
+.check{margin:10px 0;padding:0;list-style:none}.check li{padding:2px 0;font-size:14px}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+details summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:10px}
+.out{font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="row between"><h1>שיטת ה-20 של מיכה</h1><span class="muted" id="hdr"></span></div></header>
+<main>
+
+<section id="tab-scan">
+  <div class="card">
+    <div class="row between">
+      <div><h2>מועמדות לכניסה</h2><div class="muted" id="scanInfo">טוען...</div></div>
+      <button class="b" id="scanBtn">סרוק עכשיו</button>
+    </div>
+    <div class="muted" id="runInfo" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="b" id="tvDl">הורד רשימה ל-TradingView</button>
+      <button class="b" id="tvCopy">העתק רשימה</button>
+      <span class="muted" id="tvMsg"></span>
+    </div>
+  </div>
+  <div id="scanBody"></div>
+  <div class="card">
+    <h2>בדיקת מניה אחת</h2>
+    <div class="row"><input id="oneSym" placeholder="TFIN" dir="ltr" style="width:130px;text-transform:uppercase"><button class="b" id="oneBtn">בדוק</button></div>
+    <div id="oneBody"></div>
+  </div>
+</section>
+
+<section id="tab-pos" class="hidden">
+  <div class="row" style="margin-bottom:10px">
+    <button class="b" id="addManual">הוספת עסקה</button>
+    <span class="muted" id="posMsg"></span>
+  </div>
+  <div class="stats" id="posStats"></div>
+  <div id="posBody"></div>
+</section>
+
+<section id="tab-hist" class="hidden">
+  <div class="stats" id="histStats"></div>
+  <div id="histBody"></div>
+</section>
+
+<section id="tab-set" class="hidden">
+  <div class="card">
+    <h2>חיבור ל-GitHub</h2>
+    <p class="muted">היומן נשמר במאגר הפרטי שלך ב-GitHub, כך שמה שרושמים בטלפון מופיע גם במחשב. ממלאים פעם אחת בכל מכשיר. המפתח נשמר רק במכשיר הזה.</p>
+    <div class="form">
+      <label>שם משתמש</label><input id="cOwner" dir="ltr" autocapitalize="off">
+      <label>מפתח גישה</label><input id="cToken" dir="ltr" type="password" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:12px"><button class="b primary" id="cSave">שמור ובדוק</button><span class="muted" id="cMsg"></span></div>
+  </div>
+  <div class="card muted">
+    <b>התקנה כאפליקציה:</b> באייפון: בספארי, כפתור השיתוף ואז "הוסף למסך הבית". באנדרואיד: בכרום, שלוש הנקודות ואז "התקן אפליקציה". במחשב: בכרום או אדג', סמל ההתקנה בשורת הכתובת.
+  </div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-tab="scan">סריקה</button>
+  <button data-tab="pos">העסקאות שלי</button>
+  <button data-tab="hist">היסטוריה</button>
+  <button data-tab="set">הגדרות</button>
+</nav>
+
+<dialog id="buyDlg">
+  <h2>רישום קנייה</h2>
+  <div class="form">
+    <label>מניה</label><input id="bSym" dir="ltr" style="text-transform:uppercase">
+    <label>תאריך</label><input id="bDate" type="date">
+    <label>מחיר ב-Blink</label><input id="bPrice" type="number" step="0.01" inputmode="decimal">
+    <label>סכום ($)</label><input id="bAmount" type="number" step="1" inputmode="decimal">
+    <label>מספר מניות</label><input id="bShares" type="number" step="0.0001" inputmode="decimal">
+    <label>סטופ</label><input id="bStop" type="number" step="0.01" inputmode="decimal">
+    <label>יעד 1</label><input id="bTp1" type="number" step="0.01" inputmode="decimal">
+    <label>יעד 2</label><input id="bTp2" type="number" step="0.01" inputmode="decimal">
+    <label>הערה</label><input id="bNote">
+  </div>
+  <ul class="check" id="bCheck"></ul>
+  <div class="row" style="justify-content:flex-end"><button class="b" onclick="buyDlg.close()">ביטול</button><button class="b primary" id="bSave">שמור</button></div>
+</dialog>
+
+<dialog id="sellDlg">
+  <h2 id="sTitle">רישום מכירה</h2>
+  <div class="form">
+    <label>תאריך</label><input id="sDate" type="date">
+    <label>מחיר המכירה</label><input id="sPrice" type="number" step="0.01" inputmode="decimal">
+    <label>מספר מניות</label><input id="sShares" type="number" step="0.0001" inputmode="decimal">
+    <label>סיבה</label><select id="sWhy"><option>יעד 1</option><option>יעד 2</option><option>סטופ</option><option>סטופ נגרר</option><option>אחר</option></select>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b" onclick="sellDlg.close()">ביטול</button><button class="b primary" id="sSave">שמור</button></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const APP_REPO = 'micha-app', JOURNAL_REPO = 'micha-journal', WORKFLOW = 'scan.yml';
+const cfg = () => ({owner: localStorage.owner || '', token: localStorage.token || ''});
+const f2 = x => x == null ? '-' : Number(x).toFixed(2);
+const pct = x => x == null ? '-' : `<span class="n ${x >= 0 ? 'pos' : 'neg'}">${x > 0 ? '+' : ''}${Number(x).toFixed(1)}%</span>`;
+const usd = (x, plain) => x == null ? '-' : `<span class="n ${plain ? '' : x >= 0 ? 'pos' : 'neg'}">${x < 0 ? '-' : ''}$${Math.abs(x).toLocaleString('en-US', {maximumFractionDigits: 0})}</span>`;
+const today = () => new Date().toLocaleDateString('en-CA');
+const stageChip = (s, size) => s ? `<span class="chip s${s}" title="${size || ''}">שלב ${s}</span>` : '';
+const chart = (sym, ex) => `https://www.tradingview.com/chart/W3PYmdr4/?symbol=${encodeURIComponent((ex ? ex + ':' : '') + sym.replace('-', '.'))}`;
+const symLink = (sym, ex) => `<span class="sym"><a href="${chart(sym, ex)}" target="_blank" rel="noopener">${sym}</a></span>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const R = {};
+const SIZE = {1: 'עד 10% מהסכום המתוכנן', 2: 'סה"כ 20%-30% מהסכום המתוכנן', 3: 'סה"כ כ-50% מהסכום המתוכנן', 4: 'משלימים ל-100% מהסכום המתוכנן'};   // rows by symbol, for the buttons
+
+// ---------- tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['scan', 'pos', 'hist', 'set'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab === 'pos' || b.dataset.tab === 'hist') renderJournal();
+  window.scrollTo(0, 0);
+});
+
+// ---------- data
+let SCAN = null, ALL = null;
+const getJSON = async p => (await fetch(p + '?t=' + Date.now(), {cache: 'no-store'})).json();
+async function loadAll() { if (!ALL) ALL = await getJSON('data/all_latest.json').catch(() => ({stocks: {}, dates: []})); return ALL; }
+
+// ---------- GitHub
+async function gh(path, opts = {}) {
+  const {token} = cfg();
+  const r = await fetch('https://api.github.com' + path, {...opts, headers: {
+    Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, ...(opts.body ? {'Content-Type': 'application/json'} : {})}});
+  if (r.status === 204) return {};
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.message || r.status); e.status = r.status; throw e; }
+  return j;
+}
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+let J = null, J_SHA = null;
+async function loadJournal() {
+  const {owner, token} = cfg();
+  if (!owner || !token) throw new Error('צריך לחבר את GitHub בלשונית "הגדרות"');
+  try {
+    const f = await gh(`/repos/${owner}/${JOURNAL_REPO}/contents/journal.json`);
+    J = JSON.parse(b64d(f.content)); J_SHA = f.sha;
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    J = {trades: []}; J_SHA = null;
+  }
+  return J;
+}
+async function saveJournal(msg) {
+  const {owner} = cfg();
+  const body = {message: msg, content: b64e(JSON.stringify(J, null, 1))};
+  if (J_SHA) body.sha = J_SHA;
+  const r = await gh(`/repos/${owner}/${JOURNAL_REPO}/contents/journal.json`, {method: 'PUT', body: JSON.stringify(body)});
+  J_SHA = r.content.sha;
+}
+async function change(fn, msg) {      // re-read first, so the phone and the computer never overwrite each other
+  await loadJournal(); fn(J); await saveJournal(msg); renderJournal(true);
+}
+
+// ---------- scan
+const SECTIONS = [['FULL_COLUMN', 'עמודה מלאה - נכנסים בהסתובבות', r => r.kind !== 'breakout' && r.status === 'עמודה מלאה'],
+                  ['NEAR_FULL', 'כמעט מלאה - מחכים לתמיכה ולהסתובבות', r => r.kind !== 'breakout' && r.status !== 'עמודה מלאה'],
+                  ['BREAKOUT', 'קניית פריצה - פקודה מעט מעל ההתנגדות', r => r.kind === 'breakout']];
+function candCard(r) {
+  R[r.symbol] = r;
+  const cell = (l, v) => `<div><div class="l">${l}</div>${v}</div>`;
+  return `<div class="card">
+    <div class="row between"><div class="row">${symLink(r.symbol, r.exchange)} ${stageChip(r.stage, r.size)}
+      <span class="muted">${r.bulls}/${r.bears}${r.turn ? ' · נר הסתובבות ✓' : ''}</span></div>
+      <button class="b small primary" onclick="openBuy('${r.symbol}')">קניתי</button></div>
+    <div class="grid">
+      ${cell('כניסה', `<span class="n">${f2(r.entry)}</span> ${pct(r.distance)}`)}${cell('סטופ', `<span class="n">${f2(r.stop)}</span>`)}
+      ${cell('יעד 1', `<span class="n">${f2(r.tp1)}</span> ${pct(r.gain1)}`)}${cell('יעד 2', `<span class="n">${f2(r.tp2)}</span>`)}
+      ${cell('יחס', `<span class="n">1:${r.rr}</span>`)}${cell('סגירה', `<span class="n">${f2(r.now)}</span>`)}${cell('דוח', `<span class="n">${r.earnings || '-'}</span>`)}
+    </div><div class="muted">${r.size || ''}</div></div>`;
+}
+function renderScan(s) {
+  SCAN = s;
+  if (!s || !s.good) { $('scanBody').innerHTML = '<div class="card empty">עוד אין סריקה</div>'; $('scanInfo').textContent = ''; return; }
+  const c = s.counts || {};
+  $('scanInfo').textContent = `נרות של ${s.candle_date} · ${s.scanned} מניות · עמודה מלאה ${c['עמודה מלאה'] || 0}, כמעט מלאה ${c['כמעט מלאה'] || 0} · עברו ${s.good.length}`;
+  $('hdr').textContent = 'סריקה: ' + s.made;
+  let html = '';
+  for (const [, title, test] of SECTIONS) {
+    const rows = s.good.filter(test);
+    html += `<h3>${title} (${rows.length})</h3>` + (rows.length ? rows.map(candCard).join('') : '<div class="muted">אין כרגע</div>');
+  }
+  html += `<details class="card"><summary>נפסלו (${s.out.length}) ולמה</summary>${s.out.map(r =>
+    `<div class="out">${symLink(r.symbol)} ${stageChip(r.stage)} <span class="muted">${r.bulls}/${r.bears}</span> · ${esc(r.reason)}</div>`).join('')}</details>`;
+  $('scanBody').innerHTML = html;
+}
+async function runStatus() {
+  const {owner, token} = cfg();
+  if (!owner || !token) return;
+  try {
+    const j = await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`);
+    const r = j.workflow_runs && j.workflow_runs[0];
+    if (!r) return;
+    const t = new Date(r.created_at).toLocaleString('he-IL', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+    if (r.status !== 'completed') { $('runInfo').textContent = `סריקה רצה עכשיו (התחילה ${t}). זה לוקח כ-15 דקות.`; setTimeout(runStatus, 30000); }
+    else if (r.conclusion !== 'success') $('runInfo').textContent = `הסריקה האחרונה (${t}) נכשלה. אפשר ללחוץ שוב על "סרוק עכשיו".`;
+    else { $('runInfo').textContent = ''; if (SCAN && new Date(r.updated_at) > new Date(SCAN.made.replace(' ', 'T') + 'Z')) init(); }
+  } catch (e) { /* no permission to read runs - fine */ }
+}
+$('scanBtn').onclick = async () => {
+  const {owner, token} = cfg();
+  if (!owner || !token) return alert('כדי להריץ סריקה מהאפליקציה צריך לחבר את GitHub בלשונית "הגדרות". הסריקה רצה לבד כל לילה אחרי הסגירה.');
+  try {
+    await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}/dispatches`, {method: 'POST', body: JSON.stringify({ref: 'main'})});
+    $('runInfo').textContent = 'הסריקה התחילה. היא לוקחת כ-15 דקות, והתוצאות יופיעו כאן.';
+    setTimeout(runStatus, 8000);
+  } catch (e) { alert('לא הצלחתי להפעיל סריקה: ' + e.message); }
+};
+
+// ---------- TradingView
+function tvText() {
+  if (!SCAN || !SCAN.good) return null;
+  const parts = [];
+  for (const [name, , test] of SECTIONS) {
+    const rows = SCAN.good.filter(test);
+    if (rows.length) parts.push('###' + name, ...rows.map(r => (r.exchange ? r.exchange + ':' : '') + r.symbol.replace('-', '.')));
+  }
+  return parts.join(',');
+}
+$('tvDl').onclick = async () => {
+  const t = tvText(); if (!t) return;
+  const name = `tradingview_${(SCAN.made || today()).slice(0, 10)}.txt`, file = new File([t], name, {type: 'text/plain'});
+  if (navigator.canShare && navigator.canShare({files: [file]}) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    try { await navigator.share({files: [file]}); return; } catch (e) { /* fall back to download */ }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  $('tvMsg').textContent = 'הקובץ ירד';
+};
+$('tvCopy').onclick = async () => { const t = tvText(); if (!t) return; await navigator.clipboard.writeText(t); $('tvMsg').textContent = 'הועתק'; };
+
+// ---------- one stock
+$('oneBtn').onclick = async () => {
+  const sym = $('oneSym').value.trim().toUpperCase().replace('.', '-');
+  if (!sym) return;
+  const all = await loadAll(), st = all.stocks[sym];
+  const cand = SCAN && [...SCAN.good, ...SCAN.out].find(r => r.symbol === sym);
+  if (!st) return ($('oneBody').innerHTML = `<div class="msg warning">${esc(sym)} לא בסריקה (רק מניות בארה"ב מעל מיליארד דולר).</div>`);
+  const r = {...st, size: SIZE[st.stage], ...(cand || {}), symbol: sym};
+  const reason = cand ? cand.reason : r.status === 'אין עמודה' && r.kind !== 'breakout' ? 'אין עמודה - לא מלאה ולא כמעט מלאה' : null;
+  $('oneBody').innerHTML = `<div class="msg ${reason ? 'warning' : 'success'}" style="margin-top:10px">${r.status} (${r.bulls}/${r.bears})${reason ? ' · ' + esc(reason) : cand ? ' · עוברת את הצ\'קליסט' : ''}</div>` +
+    (r.entry != null ? candCard(r) : `<p>${symLink(sym)} ${stageChip(r.stage, r.size)} · אין כרגע רמות ברורות לכניסה. מחכים.</p>`);
+};
+$('oneSym').addEventListener('keydown', e => e.key === 'Enter' && $('oneBtn').click());
+
+// ---------- buy
+let BUY = null;
+async function openBuy(sym) {
+  BUY = (sym && R[sym]) || {};
+  $('bSym').value = BUY.symbol || ''; $('bDate').value = today();
+  $('bPrice').value = BUY.kind === 'now' ? BUY.now ?? '' : BUY.entry ?? ''; $('bAmount').value = ''; $('bShares').value = '';
+  $('bStop').value = BUY.stop ?? ''; $('bTp1').value = BUY.tp1 ?? ''; $('bTp2').value = BUY.tp2 ?? ''; $('bNote').value = '';
+  checkBuy(); buyDlg.showModal();
+}
+$('addManual').onclick = () => openBuy(null);
+$('bSym').addEventListener('change', async () => {        // a typed symbol takes its plan from the last scan
+  const s = $('bSym').value.trim().toUpperCase().replace('.', '-'), st = (await loadAll()).stocks[s];
+  if (st && !BUY.symbol) { BUY = {...st, size: SIZE[st.stage], symbol: s}; $('bStop').value = st.stop ?? ''; $('bTp1').value = st.tp1 ?? ''; $('bTp2').value = st.tp2 ?? ''; checkBuy(); }
+});
+function checkBuy() {
+  const p = +$('bPrice').value, st = +$('bStop').value, t1 = +$('bTp1').value;
+  if (document.activeElement === $('bAmount') && p) $('bShares').value = ($('bAmount').value / p).toFixed(4);
+  else if (p && +$('bShares').value) $('bAmount').value = Math.round($('bShares').value * p);
+  const it = [];
+  if (p && st && t1 && p > st) { const rr = (t1 - p) / (p - st); it.push([rr >= 2, `יחס במחיר הקנייה: 1:${rr.toFixed(1)}${rr >= 2 ? '' : ' (פחות מ-1:2 - לא שווה)'}`]); }
+  if (BUY && BUY.status) {
+    it.push([BUY.status === 'עמודה מלאה', `עמודה: ${BUY.status} (${BUY.bulls}/${BUY.bears})`]);
+    it.push([!!BUY.turn, BUY.turn ? 'יש נר הסתובבות' : 'אין נר הסתובבות']);
+    it.push([true, `שלב ${BUY.stage}: ${BUY.size}`]);
+    if (BUY.earnings) { const d = Math.round((new Date(BUY.earnings) - new Date(today())) / 864e5); it.push([d > 7, `דוח בעוד ${d} ימים`]); }
+  }
+  it.push([null, 'עכשיו ב-Blink: פקודת סטופ, ופקודת מכירה של חצי מהכמות ביעד 1']);
+  $('bCheck').innerHTML = it.map(([ok, t]) => `<li>${ok === null ? '➜' : ok ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'} ${t}</li>`).join('');
+}
+['bPrice', 'bAmount', 'bShares', 'bStop', 'bTp1'].forEach(id => $(id).addEventListener('input', checkBuy));
+$('bSave').onclick = async () => {
+  const t = {id: Math.random().toString(36).slice(2, 10), symbol: $('bSym').value.trim().toUpperCase().replace('.', '-'), date: $('bDate').value,
+    entry: +$('bPrice').value, shares: +$('bShares').value, stop: +$('bStop').value, tp1: +$('bTp1').value || null, tp2: +$('bTp2').value || null,
+    note: $('bNote').value, stage: BUY.stage ?? null, column: BUY.bulls != null ? `${BUY.bulls}/${BUY.bears}` : null, plan_entry: BUY.entry ?? null,
+    sells: [], status: 'open', stop_history: []};
+  if (!t.symbol || !t.entry || !t.shares || !t.stop) return alert('חסרים: מניה, מחיר, מספר מניות וסטופ');
+  $('bSave').disabled = true;
+  try { await change(j => j.trades.push(t), `buy ${t.symbol}`); buyDlg.close(); document.querySelector('nav button[data-tab=pos]').click(); }
+  catch (e) { alert('השמירה נכשלה: ' + e.message); }
+  $('bSave').disabled = false;
+};
+
+// ---------- positions
+const held = t => t.shares - t.sells.reduce((a, s) => a + s.shares, 0);
+function live(t, all) {
+  const st = all.stocks[t.symbol], r = {...t, held: +held(t).toFixed(4)};
+  if (!st) return r;
+  const idx = all.dates.map((d, i) => d >= t.date ? i : -1).filter(i => i >= 0);
+  const hi = Math.max(st.now, ...idx.map(i => st.h[i] ?? -Infinity)), lo = Math.min(st.now, ...idx.map(i => st.l[i] ?? Infinity));
+  Object.assign(r, {now: st.now, stage_now: st.stage, size: SIZE[st.stage], column_now: `${st.bulls}/${st.bears}`, status_now: st.status,
+    pnl: r.held * (st.now - t.entry), pnl_pct: (st.now / t.entry - 1) * 100, value: r.held * st.now, hi, lo,
+    to_stop: (t.stop / st.now - 1) * 100, to_tp1: t.tp1 ? (t.tp1 / st.now - 1) * 100 : null, to_tp2: t.tp2 ? (t.tp2 / st.now - 1) * 100 : null,
+    tp1_hit: !!(t.tp1 && hi >= t.tp1), tp2_hit: !!(t.tp2 && hi >= t.tp2)});
+  const m = [];
+  if (r.now <= t.stop) m.push(['danger', 'הסגירה מתחת לסטופ. לפי השיטה יוצאים.']);
+  else if (lo <= t.stop) m.push(['danger', 'המחיר נגע בסטופ מאז הקנייה. אם פקודת הסטופ ב-Blink בוצעה, לרשום מכירה.']);
+  else if (r.to_stop > -1) m.push(['warning', 'פחות מ-1% מהסטופ. לוודא שפקודת הסטופ קיימת ב-Blink.']);
+  if (r.tp2_hit) m.push(['success', 'הגיעה ליעד 2. יוצאים מהשאר, או סטופ נגרר של 2%-4%.']);
+  else if (r.tp1_hit && !t.sells.length) m.push(['success', 'הגיעה ליעד 1. מוכרים חצי ומזיזים את הסטופ למחיר הכניסה.']);
+  else if (r.tp1_hit && t.stop < t.entry) m.push(['warning', 'אחרי יעד 1 הסטופ צריך לעמוד על מחיר הכניסה.']);
+  m.push(['info', `שלב ${st.stage} עכשיו: ${SIZE[st.stage]}.`]);
+  r.advice = m;
+  return r;
+}
+let POS = {};
+async function renderJournal(have) {
+  $('posMsg').textContent = 'טוען...';
+  try { if (!have) await loadJournal(); }
+  catch (e) { $('posMsg').textContent = e.message; $('posBody').innerHTML = ''; return; }
+  const all = await loadAll();
+  $('posMsg').textContent = all.dates.length ? `מחירי סגירה של ${all.dates[all.dates.length - 1]}` : '';
+  const open = J.trades.filter(t => t.status === 'open').map(t => live(t, all));
+  POS = Object.fromEntries(open.map(t => [t.id, t]));
+  const realized = J.trades.reduce((a, t) => a + t.sells.reduce((b, s) => b + s.shares * (s.price - t.entry), 0), 0);
+  $('posStats').innerHTML = [['פתוחות', open.length], ['מושקע', usd(open.reduce((a, t) => a + t.held * t.entry, 0), 1)],
+    ['רווח פתוח', usd(open.reduce((a, t) => a + (t.pnl || 0), 0))], ['רווח ממומש', usd(realized)]]
+    .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  $('posBody').innerHTML = open.length ? open.map(posCard).join('') : '<div class="card empty">אין עסקאות פתוחות. כשאתה קונה, לוחצים על "קניתי" ליד המניה בסריקה.</div>';
+  renderHistory();
+}
+function posCard(t) {
+  const cell = (l, v, d) => `<div><div class="l">${l}</div><span class="n">${f2(v)}</span> ${d != null ? pct(d) : ''}</div>`;
+  return `<div class="card">
+    <div class="row between"><div class="row">${symLink(t.symbol)} ${stageChip(t.stage_now, t.size)}</div>
+      <div class="row"><span class="n" style="font-weight:700">${f2(t.now)}</span> ${usd(t.pnl)} ${pct(t.pnl_pct)}</div></div>
+    <div class="muted">נקנתה ${t.date} · ${t.held} מניות ב-${f2(t.entry)}${t.sells.length ? ` · נמכרו ${+(t.shares - t.held).toFixed(4)}` : ''}</div>
+    <div class="grid">${cell('סטופ', t.stop, t.to_stop)}${cell('יעד 1', t.tp1, t.to_tp1)}${cell('יעד 2', t.tp2, t.to_tp2)}
+      <div><div class="l">עמודה עכשיו</div><span class="n">${t.column_now || '-'}</span></div>${cell('שיא מאז', t.hi)}</div>
+    ${(t.advice || []).map(([k, m]) => `<div class="msg ${k}">${m}</div>`).join('')}
+    ${t.note ? `<div class="muted">${esc(t.note)}</div>` : ''}
+    <div class="row" style="margin-top:8px">
+      <button class="b small" onclick="openSell('${t.id}')">מכרתי</button>
+      ${t.stop < t.entry ? `<button class="b small" onclick="setStop('${t.id}', ${t.entry})">סטופ לכניסה</button>` : ''}
+      <button class="b small" onclick="askStop('${t.id}')">שינוי סטופ</button>
+      <button class="b small" onclick="delTrade('${t.id}')">מחיקה</button></div></div>`;
+}
+let SELL = null;
+function openSell(id) {
+  SELL = POS[id];
+  $('sTitle').textContent = 'רישום מכירה של ' + SELL.symbol;
+  $('sDate').value = today(); $('sPrice').value = SELL.now ?? '';
+  const half = SELL.tp1_hit && !SELL.sells.length;
+  $('sShares').value = half ? (SELL.held / 2).toFixed(4) : SELL.held;
+  $('sWhy').value = half ? 'יעד 1' : SELL.now <= SELL.stop ? 'סטופ' : 'אחר';
+  sellDlg.showModal();
+}
+$('sSave').onclick = async () => {
+  const id = SELL.id, s = {date: $('sDate').value, price: +$('sPrice').value, shares: +$('sShares').value, why: $('sWhy').value};
+  if (!s.price || !s.shares) return alert('חסרים מחיר ומספר מניות');
+  $('sSave').disabled = true;
+  try {
+    await change(j => { const t = j.trades.find(x => x.id === id); s.shares = Math.min(s.shares, held(t)); t.sells.push(s); if (held(t) <= 1e-6) t.status = 'closed'; }, `sell ${SELL.symbol}`);
+    sellDlg.close();
+  } catch (e) { alert('השמירה נכשלה: ' + e.message); }
+  $('sSave').disabled = false;
+};
+async function setStop(id, v) {
+  const t = POS[id];
+  if (v < t.stop && !confirm('לפי הכללים לא מורידים סטופ. זה תיקון של טעות?')) return;
+  await change(j => { const x = j.trades.find(y => y.id === id); x.stop_history.push({date: today(), from: x.stop, to: v}); x.stop = v; }, `stop ${t.symbol}`);
+}
+function askStop(id) { const v = prompt('סטופ חדש:', POS[id].stop); if (v && +v) setStop(id, +v); }
+async function delTrade(id) {
+  const t = J.trades.find(x => x.id === id);
+  if (!confirm(`למחוק את העסקה ב-${t.symbol}?`)) return;
+  await change(j => { j.trades = j.trades.filter(x => x.id !== id); }, `delete ${t.symbol}`);
+}
+
+// ---------- history
+function renderHistory() {
+  const closed = J.trades.filter(t => t.status === 'closed').map(t => {
+    const cost = t.shares * t.entry, got = t.sells.reduce((a, s) => a + s.shares * s.price, 0);
+    return {...t, cost, got, pnl: got - cost, pnl_pct: (got / cost - 1) * 100, closed: t.sells.map(s => s.date).sort().pop()};
+  }).sort((a, b) => b.closed.localeCompare(a.closed));
+  const total = closed.reduce((a, t) => a + t.pnl, 0), wins = closed.filter(t => t.pnl > 0).length;
+  $('histStats').innerHTML = [['נסגרו', closed.length], ['רווח/הפסד כולל', usd(total)], ['הצלחה', closed.length ? Math.round(100 * wins / closed.length) + '%' : '-']]
+    .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  $('histBody').innerHTML = closed.length ? closed.map(t => `<div class="card">
+    <div class="row between"><div class="row">${symLink(t.symbol)} <span class="muted">${t.date} עד ${t.closed}</span></div><div class="row">${usd(t.pnl)} ${pct(t.pnl_pct)}</div></div>
+    <div class="muted">קנייה ${+t.shares.toFixed(4)} ב-${f2(t.entry)} · ${t.sells.map(s => `מכירה ${+s.shares.toFixed(4)} ב-${f2(s.price)} (${esc(s.why)})`).join(' · ')}</div>
+    <div class="row" style="margin-top:6px"><button class="b small" onclick="delTrade('${t.id}')">מחיקה</button></div></div>`).join('')
+    : '<div class="card empty">עוד אין עסקאות סגורות</div>';
+}
+
+// ---------- settings
+$('cOwner').value = cfg().owner; $('cToken').value = cfg().token;
+$('cSave').onclick = async () => {
+  localStorage.owner = $('cOwner').value.trim(); localStorage.token = $('cToken').value.trim();
+  $('cMsg').textContent = 'בודק...';
+  try {
+    await loadJournal();
+    const {owner} = cfg();
+    await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}`);
+    $('cMsg').textContent = `מחובר. ביומן ${J.trades.length} עסקאות.`;
+  } catch (e) { $('cMsg').textContent = 'לא מחובר: ' + e.message; }
+};
+
+// ---------- start
+async function init() { renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
+init();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
