@@ -82,6 +82,9 @@ dialog::backdrop{background:rgba(10,12,20,.45);-webkit-backdrop-filter:blur(3px)
 details summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:10px}
 .out{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}.out:last-child{border-bottom:0}
 a{color:var(--accent)}
+.mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 6px}
+.mk>div{background:var(--soft);border-radius:12px;padding:9px 12px}
+.mk .l{color:var(--muted);font-size:12px}.mk .v{font-size:19px;font-weight:800}
 .hidden{display:none!important}
 </style>
 </head>
@@ -90,6 +93,12 @@ a{color:var(--accent)}
 <main>
 
 <section id="tab-scan">
+  <div class="card" id="mkt">
+    <div class="row between"><h2>מצב השוק</h2><a class="b small" style="text-decoration:none" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">מדד פחד וחמדנות של CNN ↗</a></div>
+    <div class="muted" id="mktInfo">טוען...</div>
+    <div class="mk" id="mktBody"></div>
+    <div class="muted" id="mktRule"></div>
+  </div>
   <div class="card">
     <div class="row between">
       <div><h2>מועמדות לכניסה</h2><div class="muted" id="scanInfo">טוען...</div></div>
@@ -571,8 +580,20 @@ $('nOff').onclick = async () => {
   } catch (e) { $('nMsg').textContent = 'לא הצליח: ' + e.message; }
 };
 
+// ---------- market card (data/market.json from the nightly scan)
+const VIX_TEXT = v => v < 15 ? 'שוק רגוע' : v < 20 ? 'רגיל' : v < 30 ? 'חשש בשוק' : 'פאניקה';
+async function renderMarket() {
+  const m = await getJSON('data/market.json').catch(() => null);
+  if (!m) { $('mkt').classList.add('hidden'); return; }
+  const [y, mo, d] = m.date.split('-');
+  $('mktInfo').textContent = `סגירה של ${d}/${mo}. מעל או מתחת לממוצע 20 ימים.`;
+  $('mktBody').innerHTML = m.items.map(i => i.sym === '^VIX'
+    ? `<div><div class="l">מדד הפחד VIX</div><div class="v n">${f2(i.close)}</div><div class="muted">${VIX_TEXT(i.close)} · היום <span class="n ${i.chg > 0 ? 'neg' : 'pos'}">${i.chg > 0 ? '+' : ''}${i.chg.toFixed(1)}%</span></div></div>`
+    : `<div><div class="l">${i.name}</div><div class="v n">${pct(i.chg)}</div><div class="muted ${i.above ? 'pos' : 'neg'}">${i.above ? 'מעל ממוצע 20 ▲' : 'מתחת לממוצע 20 ▼'}</div></div>`).join('');
+}
+
 // ---------- start
-async function init() { renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
+async function init() { renderMarket(); renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
 init();
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller;      // a new version took over: show it right away
