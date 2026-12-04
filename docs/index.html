@@ -305,7 +305,7 @@ function renderScan(s) {
 // moves by time, against how long the last successful scans took.
 const STEP = {'Set up job': 'מכין שרת', 'Run actions/checkout@v4': 'מכין שרת', 'Run actions/setup-python@v5': 'מכין שרת',
   'Run pip install -r requirements.txt': 'מתקין כלים', 'Run python cloud_scan.py': 'מוריד וסורק כ-2,300 מניות', 'publish': 'שומר את התוצאות'};
-let RUN_TIMER = null, EXPECT = 240, ASKED = 0;   // ASKED: when this device pressed "scan now"
+let RUN_TIMER = null, EXPECT = 240, ASKED = 0, WATCH = null;   // WATCH: the scan time shown when we saw a scan running   // ASKED: when this device pressed "scan now"
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function bar(p, text) {
   $('runBar').classList.remove('hidden');
@@ -329,6 +329,7 @@ async function runStatus() {
     if (ok.length) EXPECT = ok.reduce((a, x) => a + x, 0) / ok.length;
     const t = new Date(r.created_at).toLocaleString('he-IL', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
     if (r.status !== 'completed') {
+      if (WATCH === null) WATCH = SCAN ? SCAN.made : '';
       $('scanBtn').disabled = true;
       let step = 'ממתין לשרת פנוי ב-GitHub';
       if (r.status === 'in_progress') {
@@ -345,13 +346,13 @@ async function runStatus() {
     } else if (r.conclusion !== 'success') {
       $('scanBtn').disabled = false; $('runBar').classList.add('hidden');
       $('runInfo').textContent = r.conclusion === 'cancelled' ? '' : `הסריקה האחרונה (${t}) נכשלה. אפשר ללחוץ שוב על "סרוק עכשיו".`;
-    } else if (SCAN && new Date(r.updated_at) > new Date(SCAN.made.replace(' ', 'T') + 'Z')) {
+    } else if (WATCH !== null && Date.now() - new Date(r.updated_at) < 180000) {
       // the results are saved; GitHub Pages needs about half a minute to publish them
       bar(98, 'מעדכן את האפליקציה...');
       const s2 = await getJSON('data/scan_latest.json').catch(() => null);
-      if (s2 && s2.made !== SCAN.made) { $('runBar').classList.add('hidden'); $('runInfo').textContent = 'הסריקה הסתיימה ✓'; $('scanBtn').disabled = false; init(); }
+      if (s2 && s2.made !== WATCH) { WATCH = null; $('runBar').classList.add('hidden'); $('runInfo').textContent = 'הסריקה הסתיימה ✓'; $('scanBtn').disabled = false; init(); }
       else RUN_TIMER = setTimeout(runStatus, 5000);
-    } else { $('scanBtn').disabled = false; $('runBar').classList.add('hidden'); if (!$('runInfo').textContent.includes('✓')) $('runInfo').textContent = ''; }
+    } else { WATCH = null; $('scanBtn').disabled = false; $('runBar').classList.add('hidden'); if (!$('runInfo').textContent.includes('✓')) $('runInfo').textContent = ''; }
   } catch (e) { /* no permission to read runs - fine */ }
 }
 $('scanBtn').onclick = async () => {
