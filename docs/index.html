@@ -312,6 +312,14 @@ function bar(p, text) {
   $('runFill').style.width = Math.max(3, Math.min(100, p)) + '%';
   $('runInfo').textContent = text;
 }
+let TICK = null;
+function tick() {                      // redraw the bar every second between GitHub checks
+  if (!TICK) return;
+  const el = (Date.now() - TICK.start) / 1000, left = Math.max(0, EXPECT - el);
+  bar(TICK.queued ? 2 : Math.min(95, el / EXPECT * 100),
+    TICK.queued ? 'ממתין לשרת פנוי ב-GitHub...' : `${TICK.step}... עברו ${mmss(el)}${left > 5 ? `, נשארו בערך ${mmss(left)}` : ', עוד רגע'}`);
+}
+setInterval(tick, 1000);
 async function runStatus() {
   const {owner, token} = cfg();
   if (!owner || !token) return;
@@ -321,7 +329,7 @@ async function runStatus() {
     const runs = j.workflow_runs || [], r = runs[0];
     if (!r) return;
     if (ASKED && new Date(r.created_at) < ASKED - 10000 && Date.now() - ASKED < 120000) {   // GitHub has not listed the new run yet
-      bar(2, 'הסריקה מתחילה...'); RUN_TIMER = setTimeout(runStatus, 4000); return;
+      TICK = null; bar(2, 'הסריקה מתחילה...'); RUN_TIMER = setTimeout(runStatus, 4000); return;
     }
     ASKED = 0;
     const ok = runs.filter(x => x.conclusion === 'success' && x.event === 'workflow_dispatch')
@@ -338,21 +346,21 @@ async function runStatus() {
         const cur = st.find(x => x.status === 'in_progress');
         if (cur) step = STEP[cur.name] || cur.name;
       }
-      const el = (Date.now() - new Date(r.run_started_at || r.created_at)) / 1000;
-      const left = Math.max(0, EXPECT - el);
-      bar(r.status === 'queued' ? 2 : Math.min(95, el / EXPECT * 100),
-        `${step}... עברו ${mmss(el)}${left > 5 ? `, נשארו בערך ${mmss(left)}` : ', עוד רגע'}`);
+      TICK = {start: new Date(r.run_started_at || r.created_at).getTime(), step, queued: r.status === 'queued'};
+      tick();
       RUN_TIMER = setTimeout(runStatus, 5000);
     } else if (r.conclusion !== 'success') {
+      TICK = null;
       $('scanBtn').disabled = false; $('runBar').classList.add('hidden');
       $('runInfo').textContent = r.conclusion === 'cancelled' ? '' : `הסריקה האחרונה (${t}) נכשלה. אפשר ללחוץ שוב על "סרוק עכשיו".`;
     } else if (WATCH !== null && Date.now() - new Date(r.updated_at) < 180000) {
+      TICK = null;
       // the results are saved; GitHub Pages needs about half a minute to publish them
       bar(98, 'מעדכן את האפליקציה...');
       const s2 = await getJSON('data/scan_latest.json').catch(() => null);
       if (s2 && s2.made !== WATCH) { WATCH = null; $('runBar').classList.add('hidden'); $('runInfo').textContent = 'הסריקה הסתיימה ✓'; $('scanBtn').disabled = false; init(); }
       else RUN_TIMER = setTimeout(runStatus, 5000);
-    } else { WATCH = null; $('scanBtn').disabled = false; $('runBar').classList.add('hidden'); if (!$('runInfo').textContent.includes('✓')) $('runInfo').textContent = ''; }
+    } else { TICK = null; WATCH = null; $('scanBtn').disabled = false; $('runBar').classList.add('hidden'); if (!$('runInfo').textContent.includes('✓')) $('runInfo').textContent = ''; }
   } catch (e) { /* no permission to read runs - fine */ }
 }
 $('scanBtn').onclick = async () => {
@@ -636,6 +644,18 @@ async function renderMarket() {
     ? `<div><div class="l">מדד הפחד VIX</div><div class="v n">${f2(i.close)}</div><div class="muted">${VIX_TEXT(i.close)} · היום <span class="n ${i.chg > 0 ? 'neg' : 'pos'}">${i.chg > 0 ? '+' : ''}${i.chg.toFixed(1)}%</span></div></div>`
     : `<div><div class="l">${i.name}</div><div class="v n">${pct(i.chg)}</div><div class="muted ${i.above ? 'pos' : 'neg'}">${i.above ? 'מעל ממוצע 20 ▲' : 'מתחת לממוצע 20 ▼'}</div></div>`).join('');
 }
+
+// ---------- new versions: when the app comes back to the screen, load the newest one
+let PAGE = null;
+const pageText = () => fetch('./?v=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).catch(() => null);
+pageText().then(t => PAGE = t);
+async function checkVersion() {
+  if (!PAGE || document.querySelector('dialog[open]') || TICK) return;   // never in the middle of something
+  const t = await pageText();
+  if (t && t !== PAGE) location.reload();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+setInterval(checkVersion, 5 * 60000);
 
 // ---------- start
 async function init() { renderMarket(); renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
