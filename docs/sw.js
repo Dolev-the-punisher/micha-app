@@ -1,5 +1,5 @@
 // Network first, so a new scan always shows; the cached copy keeps the app opening offline.
-const CACHE = 'dolev-v4';
+const CACHE = 'dolev-v5';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-180.png']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
