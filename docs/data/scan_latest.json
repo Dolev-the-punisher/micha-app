@@ -1,13 +1,13 @@
 {
  "universe": "all",
- "scanned": 2296,
+ "scanned": 2297,
  "counts": {
-  "אין עמודה": 2282,
+  "אין עמודה": 2283,
   "כמעט מלאה": 13,
   "עמודה מלאה": 1
  },
  "candle_date": "2026-12-04",
- "made": "2026-12-04 21:07",
+ "made": "2026-12-04 21:11",
  "good": [
   {
    "symbol": "WST",
@@ -127,7 +127,7 @@
    "earnings": "2027-02-03",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "PFE",
@@ -187,7 +187,7 @@
    "earnings": "2027-02-02",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "WLTH",
@@ -229,7 +229,7 @@
     ],
     "cci": [
      1,
-     "2 - מסתובב למעלה ממכירת יתר"
+     "-0 - מסתובב למעלה ממכירת יתר"
     ]
    },
    "kind": "wait",
@@ -247,7 +247,7 @@
    "earnings": "2027-03-10",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "CLF",
@@ -307,7 +307,7 @@
    "earnings": "2027-02-08",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "PR",
@@ -367,7 +367,7 @@
    "earnings": "2027-02-24",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "SNOW",
@@ -427,7 +427,7 @@
    "earnings": "2027-02-24",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "NAT",
@@ -487,7 +487,7 @@
    "earnings": "2027-02-25",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "SGP",
@@ -547,7 +547,7 @@
    "earnings": "2027-03-25",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "TNK",
@@ -607,7 +607,7 @@
    "earnings": "2027-02-24",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "WS",
@@ -667,7 +667,7 @@
    "earnings": "2026-12-16",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "CHEF",
@@ -727,7 +727,7 @@
    "earnings": "2027-02-10",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "EYE",
@@ -787,7 +787,7 @@
    "earnings": "2027-03-03",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "TRMD",
@@ -847,7 +847,7 @@
    "earnings": "2027-02-25",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "GCMG",
@@ -907,7 +907,7 @@
    "earnings": "2027-02-10",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NASDAQ"
+   "exchange": ""
   },
   {
    "symbol": "ARDT",
@@ -967,7 +967,7 @@
    "earnings": "2027-03-03",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   },
   {
    "symbol": "GOLF",
@@ -1027,7 +1027,7 @@
    "earnings": "2027-02-25",
    "earnings_time": "",
    "reason": null,
-   "exchange": "NYSE"
+   "exchange": ""
   }
  ],
  "out": [
@@ -2200,6 +2200,65 @@
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
+   "symbol": "PPC",
+   "date": "2026-12-04",
+   "close": 30.24,
+   "now": 30.24,
+   "live": false,
+   "bulls": 3,
+   "bears": 1,
+   "status": "אין עמודה",
+   "stage": 3,
+   "stage_text": "שלב 3 - מתחילה להסתובב",
+   "size": "סה\"כ כ-50% מהסכום המתוכנן",
+   "turn": false,
+   "items": {
+    "candle": [
+     0,
+     "אין תצורה ברורה"
+    ],
+    "trend": [
+     1,
+     "20 ימים +5.7%, 5 ימים +2.6%"
+    ],
+    "volume": [
+     1,
+     "עלייה על ווליום עולה"
+    ],
+    "sma20": [
+     -1,
+     "+1.4 ATR מהממוצע (+5.3%)"
+    ],
+    "gaps": [
+     0,
+     "אין גאפ פתוח"
+    ],
+    "levels": [
+     1,
+     "נבדקה תמיכה 28.13 והחזיקה"
+    ],
+    "cci": [
+     0,
+     "193"
+    ]
+   },
+   "kind": "breakout",
+   "kind_text": "קניית פריצה",
+   "entry": 30.39,
+   "stop": 29.78,
+   "stop_pct": 2.0,
+   "tp1": 31.24,
+   "tp2": 32.58,
+   "rr": 1.3,
+   "worth": false,
+   "distance": 0.5,
+   "support": 28.13,
+   "gain1": 2.8,
+   "earnings": "2027-02-10",
+   "earnings_time": "",
+   "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
+  },
+  {
    "symbol": "CSWC",
    "date": "2026-12-04",
    "close": 23.85,
@@ -2215,7 +2274,7 @@
    "items": {
     "candle": [
      0,
-     "אין תצורה ברורה"
+     "doji"
     ],
     "trend": [
      1,
