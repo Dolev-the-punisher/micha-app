@@ -85,6 +85,8 @@ a{color:var(--accent)}
 .mk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 6px}
 .mk>div{background:var(--soft);border-radius:12px;padding:9px 12px}
 .mk .l{color:var(--muted);font-size:12px}.mk .v{font-size:19px;font-weight:800}
+.prog{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin-top:12px}
+.prog>div{height:100%;width:3%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s linear}
 .hidden{display:none!important}
 </style>
 </head>
@@ -104,6 +106,7 @@ a{color:var(--accent)}
       <div><h2>מועמדות לכניסה</h2><div class="muted" id="scanInfo">טוען...</div></div>
       <button class="b" id="scanBtn">סרוק עכשיו</button>
     </div>
+    <div class="prog hidden" id="runBar"><div id="runFill"></div></div>
     <div class="muted" id="runInfo" style="margin-top:6px"></div>
     <div class="row" style="margin-top:10px">
       <button class="b" id="tvDl">הורד רשימה ל-TradingView</button>
@@ -298,27 +301,64 @@ function renderScan(s) {
     `<div class="out">${symLink(r.symbol)} ${stageChip(r.stage)} <span class="muted">${r.bulls}/${r.bears}</span> · ${esc(r.reason)}</div>`).join('')}</details>`;
   $('scanBody').innerHTML = html;
 }
+// Scan progress: GitHub only reports which step is running, so inside the scan step the bar
+// moves by time, against how long the last successful scans took.
+const STEP = {'Set up job': 'מכין שרת', 'Run actions/checkout@v4': 'מכין שרת', 'Run actions/setup-python@v5': 'מכין שרת',
+  'Run pip install -r requirements.txt': 'מתקין כלים', 'Run python cloud_scan.py': 'מוריד וסורק כ-2,300 מניות', 'publish': 'שומר את התוצאות'};
+let RUN_TIMER = null, EXPECT = 240;
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function bar(p, text) {
+  $('runBar').classList.remove('hidden');
+  $('runFill').style.width = Math.max(3, Math.min(100, p)) + '%';
+  $('runInfo').textContent = text;
+}
 async function runStatus() {
   const {owner, token} = cfg();
   if (!owner || !token) return;
+  clearTimeout(RUN_TIMER);
   try {
-    const j = await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=1`);
-    const r = j.workflow_runs && j.workflow_runs[0];
+    const j = await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}/runs?per_page=10`);
+    const runs = j.workflow_runs || [], r = runs[0];
     if (!r) return;
+    const ok = runs.filter(x => x.conclusion === 'success' && x.event === 'workflow_dispatch')
+      .map(x => (new Date(x.updated_at) - new Date(x.run_started_at || x.created_at)) / 1000).filter(x => x > 60);
+    if (ok.length) EXPECT = ok.reduce((a, x) => a + x, 0) / ok.length;
     const t = new Date(r.created_at).toLocaleString('he-IL', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
-    if (r.status !== 'completed') { $('runInfo').textContent = `סריקה רצה עכשיו (התחילה ${t}). זה לוקח כ-15 דקות.`; setTimeout(runStatus, 30000); }
-    else if (r.conclusion !== 'success') $('runInfo').textContent = `הסריקה האחרונה (${t}) נכשלה. אפשר ללחוץ שוב על "סרוק עכשיו".`;
-    else { $('runInfo').textContent = ''; if (SCAN && new Date(r.updated_at) > new Date(SCAN.made.replace(' ', 'T') + 'Z')) init(); }
+    if (r.status !== 'completed') {
+      $('scanBtn').disabled = true;
+      let step = 'ממתין לשרת פנוי ב-GitHub';
+      if (r.status === 'in_progress') {
+        const jobs = await gh(`/repos/${owner}/${APP_REPO}/actions/runs/${r.id}/jobs`).catch(() => ({jobs: []}));
+        const st = ((jobs.jobs || [])[0] || {}).steps || [];
+        const cur = st.find(x => x.status === 'in_progress');
+        if (cur) step = STEP[cur.name] || cur.name;
+      }
+      const el = (Date.now() - new Date(r.run_started_at || r.created_at)) / 1000;
+      const left = Math.max(0, EXPECT - el);
+      bar(r.status === 'queued' ? 2 : Math.min(95, el / EXPECT * 100),
+        `${step}... עברו ${mmss(el)}${left > 5 ? `, נשארו בערך ${mmss(left)}` : ', עוד רגע'}`);
+      RUN_TIMER = setTimeout(runStatus, 5000);
+    } else if (r.conclusion !== 'success') {
+      $('scanBtn').disabled = false; $('runBar').classList.add('hidden');
+      $('runInfo').textContent = r.conclusion === 'cancelled' ? '' : `הסריקה האחרונה (${t}) נכשלה. אפשר ללחוץ שוב על "סרוק עכשיו".`;
+    } else if (SCAN && new Date(r.updated_at) > new Date(SCAN.made.replace(' ', 'T') + 'Z')) {
+      // the results are saved; GitHub Pages needs about half a minute to publish them
+      bar(98, 'מעדכן את האפליקציה...');
+      const s2 = await getJSON('data/scan_latest.json').catch(() => null);
+      if (s2 && s2.made !== SCAN.made) { $('runBar').classList.add('hidden'); $('runInfo').textContent = 'הסריקה הסתיימה ✓'; $('scanBtn').disabled = false; init(); }
+      else RUN_TIMER = setTimeout(runStatus, 5000);
+    } else { $('scanBtn').disabled = false; $('runBar').classList.add('hidden'); if (!$('runInfo').textContent.includes('✓')) $('runInfo').textContent = ''; }
   } catch (e) { /* no permission to read runs - fine */ }
 }
 $('scanBtn').onclick = async () => {
   const {owner, token} = cfg();
   if (!owner || !token) return alert('כדי להריץ סריקה מהאפליקציה צריך לחבר את GitHub בלשונית "הגדרות". הסריקה רצה לבד כל לילה אחרי הסגירה.');
   try {
+    $('scanBtn').disabled = true;
     await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}/dispatches`, {method: 'POST', body: JSON.stringify({ref: 'main'})});
-    $('runInfo').textContent = 'הסריקה התחילה. היא לוקחת כ-15 דקות, והתוצאות יופיעו כאן.';
-    setTimeout(runStatus, 8000);
-  } catch (e) { alert('לא הצלחתי להפעיל סריקה: ' + e.message); }
+    bar(2, 'הסריקה מתחילה...');
+    RUN_TIMER = setTimeout(runStatus, 4000);
+  } catch (e) { $('scanBtn').disabled = false; alert('לא הצלחתי להפעיל סריקה: ' + e.message); }
 };
 
 // ---------- TradingView
