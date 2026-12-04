@@ -1,12 +1,12 @@
 {
  "universe": "all",
- "scanned": 2298,
+ "scanned": 2297,
  "counts": {
-  "אין עמודה": 2286,
+  "אין עמודה": 2285,
   "כמעט מלאה": 12
  },
  "candle_date": "2026-12-03",
- "made": "2026-12-04 11:27",
+ "made": "2026-12-04 12:33",
  "good": [
   {
    "symbol": "HMN",
@@ -64,6 +64,7 @@
    "support": 50.11,
    "gain1": 6.6,
    "earnings": "2027-02-02",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -123,6 +124,7 @@
    "support": 23.21,
    "gain1": 4.9,
    "earnings": "2027-02-16",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -182,6 +184,7 @@
    "support": 12.74,
    "gain1": 5.1,
    "earnings": "2027-02-10",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -241,6 +244,7 @@
    "support": 100.11,
    "gain1": 7.9,
    "earnings": "2027-02-10",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -300,6 +304,7 @@
    "support": 595.37,
    "gain1": 5.8,
    "earnings": "2027-01-26",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -359,6 +364,7 @@
    "support": 14.48,
    "gain1": 8.7,
    "earnings": "2027-03-25",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -418,6 +424,7 @@
    "support": 32.71,
    "gain1": 7.7,
    "earnings": "2027-02-22",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -477,6 +484,7 @@
    "support": 3.86,
    "gain1": 6.4,
    "earnings": "2027-01-26",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -536,6 +544,7 @@
    "support": 115.96,
    "gain1": 4.1,
    "earnings": "2027-02-25",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -595,6 +604,7 @@
    "support": 69.65,
    "gain1": 4.3,
    "earnings": "2027-02-03",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -654,6 +664,7 @@
    "support": 120.08,
    "gain1": 4.4,
    "earnings": "2027-02-08",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -713,6 +724,7 @@
    "support": 6.74,
    "gain1": 5.2,
    "earnings": "2027-02-23",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -772,6 +784,7 @@
    "support": 435.28,
    "gain1": 7.6,
    "earnings": "2027-02-10",
+   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   }
@@ -833,6 +846,7 @@
    "support": 333.13,
    "gain1": 1.7,
    "earnings": "2027-01-07",
+   "earnings_time": "לפני הפתיחה",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -891,6 +905,7 @@
    "support": 15.09,
    "gain1": 2.8,
    "earnings": "2027-02-10",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -949,6 +964,7 @@
    "support": 16.72,
    "gain1": 1.9,
    "earnings": "2027-02-11",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1007,6 +1023,7 @@
    "support": 104.33,
    "gain1": 1.9,
    "earnings": "2027-02-03",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1065,6 +1082,7 @@
    "support": 14.36,
    "gain1": 6.6,
    "earnings": "2027-03-01",
+   "earnings_time": "",
    "reason": "הכניסה רחוקה (-3.1% מהמחיר)"
   },
   {
@@ -1123,6 +1141,7 @@
    "support": 48.6,
    "gain1": 2.8,
    "earnings": "2027-02-11",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1181,6 +1200,7 @@
    "support": 68.26,
    "gain1": 2.2,
    "earnings": "2027-02-26",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1239,6 +1259,7 @@
    "support": 7.82,
    "gain1": 10.7,
    "earnings": "2027-02-02",
+   "earnings_time": "",
    "reason": "ברחה - עברה חצי מהדרך ליעד 1"
   },
   {
@@ -1297,6 +1318,7 @@
    "support": 54.66,
    "gain1": 14.0,
    "earnings": "2027-02-04",
+   "earnings_time": "",
    "reason": "ברחה - עברה חצי מהדרך ליעד 1"
   },
   {
@@ -1355,6 +1377,7 @@
    "support": 4.36,
    "gain1": 35.9,
    "earnings": "2027-01-28",
+   "earnings_time": "",
    "reason": "הכניסה רחוקה (-12.9% מהמחיר)"
   },
   {
@@ -1413,6 +1436,7 @@
    "support": 80.12,
    "gain1": 3.3,
    "earnings": "2027-02-16",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1471,6 +1495,7 @@
    "support": 35.68,
    "gain1": 3.8,
    "earnings": "2027-01-28",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1529,6 +1554,7 @@
    "support": 19.34,
    "gain1": 3.4,
    "earnings": "2027-02-25",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1587,6 +1613,7 @@
    "support": 10.22,
    "gain1": 2.3,
    "earnings": "2027-02-17",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1645,6 +1672,7 @@
    "support": 211.85,
    "gain1": 2.1,
    "earnings": "2027-02-10",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1703,6 +1731,7 @@
    "support": 23.46,
    "gain1": 1.9,
    "earnings": "2027-02-01",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1761,6 +1790,7 @@
    "support": 64.53,
    "gain1": 1.0,
    "earnings": "2027-02-11",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1819,6 +1849,7 @@
    "support": 16.47,
    "gain1": 2.3,
    "earnings": "2027-02-23",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1877,6 +1908,7 @@
    "support": 27.14,
    "gain1": 1.6,
    "earnings": "2027-02-24",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1935,6 +1967,7 @@
    "support": 10.77,
    "gain1": 1.8,
    "earnings": "2027-02-24",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -2051,6 +2084,7 @@
    "support": 681.88,
    "gain1": 7.9,
    "earnings": "2026-12-08",
+   "earnings_time": "אחרי הסגירה",
    "reason": "דוח ב-2026-12-08"
   },
   {
@@ -2109,6 +2143,7 @@
    "support": 274.81,
    "gain1": 3.1,
    "earnings": "2027-02-16",
+   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   }
  ]
