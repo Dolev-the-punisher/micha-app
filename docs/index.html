@@ -586,7 +586,7 @@ async function renderMarket() {
   const m = await getJSON('data/market.json').catch(() => null);
   if (!m) { $('mkt').classList.add('hidden'); return; }
   const [y, mo, d] = m.date.split('-');
-  $('mktInfo').textContent = `סגירה של ${d}/${mo}. מעל או מתחת לממוצע 20 ימים.`;
+  $('mktInfo').textContent = (m.live ? `נכון ל-${m.live}, השוק עוד פתוח.` : `סגירה של ${d}/${mo}.`) + ' מעל או מתחת לממוצע 20 ימים.';
   $('mktBody').innerHTML = m.items.map(i => i.sym === '^VIX'
     ? `<div><div class="l">מדד הפחד VIX</div><div class="v n">${f2(i.close)}</div><div class="muted">${VIX_TEXT(i.close)} · היום <span class="n ${i.chg > 0 ? 'neg' : 'pos'}">${i.chg > 0 ? '+' : ''}${i.chg.toFixed(1)}%</span></div></div>`
     : `<div><div class="l">${i.name}</div><div class="v n">${pct(i.chg)}</div><div class="muted ${i.above ? 'pos' : 'neg'}">${i.above ? 'מעל ממוצע 20 ▲' : 'מתחת לממוצע 20 ▼'}</div></div>`).join('');

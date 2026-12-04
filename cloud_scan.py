@@ -23,7 +23,11 @@ def market():
     import yfinance as yf
     names = {"SPY": "S&P 500", "QQQ": "נאסד\"ק 100", "IWM": "ראסל 2000", "^VIX": "VIX"}
     bars = yf.download(list(names), period="3mo", interval="1d", progress=False, auto_adjust=False)["Close"].dropna(how="all")
-    out = {"date": str(bars.index[-1].date()), "items": []}
+    import datetime as dt2
+    from zoneinfo import ZoneInfo as Z
+    ny = dt2.datetime.now(Z("America/New_York"))
+    out = {"date": str(bars.index[-1].date()), "items": [],
+           "live": dt2.datetime.now(Z("Asia/Jerusalem")).strftime("%H:%M") if ny.hour < 16 and str(ny.date()) == str(bars.index[-1].date()) else None}
     for sym, name in names.items():
         c = bars[sym].dropna()
         sma = float(c.tail(20).mean())
