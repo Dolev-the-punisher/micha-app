@@ -92,6 +92,12 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:10px
   </div>
   <div class="stats" id="posStats"></div>
   <div id="posBody"></div>
+  <div class="card">
+    <h2>מתי מדווחות</h2>
+    <div class="muted" style="margin-bottom:6px">המניות שאתה מחזיק ומניות במעקב, לפי תאריך הדוח הקרוב. באדום: דוח בתוך 7 ימים.</div>
+    <div class="row" style="margin-bottom:8px"><input id="watchSym" placeholder="AAPL" dir="ltr" style="width:110px;text-transform:uppercase"><button class="b small" onclick="follow($('watchSym').value);$('watchSym').value=''">הוסף למעקב</button></div>
+    <div id="earnBody"></div>
+  </div>
 </section>
 
 <section id="tab-hist" class="hidden">
@@ -163,6 +169,13 @@ const chart = (sym, ex) => `https://www.tradingview.com/chart/W3PYmdr4/?symbol=$
 const symLink = (sym, ex) => `<span class="sym"><a href="${chart(sym, ex)}" target="_blank" rel="noopener">${sym}</a></span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const R = {};
+const daysTo = d => Math.round((new Date(d) - new Date(today())) / 864e5);
+function earn(d, when, long) {          // '20/01 · בעוד 47 ימים · לפני הפתיחה'
+  if (!d) return '<span class="muted">לא ידוע</span>';
+  const n = daysTo(d), [y, m, dd] = d.split('-'), cls = n <= 7 ? 'neg' : '';
+  return `<span class="n ${cls}">${dd}/${m}</span> <span class="${cls}">${n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'}</span>${long && when ? ' · ' + when : ''}`;
+}
+const earnOf = sym => { const st = ALL && ALL.stocks[sym]; return st ? [st.e, st.et] : [null, null]; };
 const SIZE = {1: 'עד 10% מהסכום המתוכנן', 2: 'סה"כ 20%-30% מהסכום המתוכנן', 3: 'סה"כ כ-50% מהסכום המתוכנן', 4: 'משלימים ל-100% מהסכום המתוכנן'};   // rows by symbol, for the buttons
 
 // ---------- tabs
@@ -224,11 +237,11 @@ function candCard(r) {
   return `<div class="card">
     <div class="row between"><div class="row">${symLink(r.symbol, r.exchange)} ${stageChip(r.stage, r.size)}
       <span class="muted">${r.bulls}/${r.bears}${r.turn ? ' · נר הסתובבות ✓' : ''}</span></div>
-      <button class="b small primary" onclick="openBuy('${r.symbol}')">קניתי</button></div>
+      <div class="row"><button class="b small" onclick="follow('${r.symbol}')">מעקב</button><button class="b small primary" onclick="openBuy('${r.symbol}')">קניתי</button></div></div>
     <div class="grid">
       ${cell('כניסה', `<span class="n">${f2(r.entry)}</span> ${pct(r.distance)}`)}${cell('סטופ', `<span class="n">${f2(r.stop)}</span>`)}
       ${cell('יעד 1', `<span class="n">${f2(r.tp1)}</span> ${pct(r.gain1)}`)}${cell('יעד 2', `<span class="n">${f2(r.tp2)}</span>`)}
-      ${cell('יחס', `<span class="n">1:${r.rr}</span>`)}${cell('סגירה', `<span class="n">${f2(r.now)}</span>`)}${cell('דוח', `<span class="n">${r.earnings || '-'}</span>`)}
+      ${cell('יחס', `<span class="n">1:${r.rr}</span>`)}${cell('סגירה', `<span class="n">${f2(r.now)}</span>`)}${cell('דוח', earn(r.earnings || r.e, r.earnings_time || r.et))}
     </div><div class="muted">${r.size || ''}</div></div>`;
 }
 function renderScan(s) {
@@ -329,7 +342,8 @@ function checkBuy() {
     it.push([BUY.status === 'עמודה מלאה', `עמודה: ${BUY.status} (${BUY.bulls}/${BUY.bears})`]);
     it.push([!!BUY.turn, BUY.turn ? 'יש נר הסתובבות' : 'אין נר הסתובבות']);
     it.push([true, `שלב ${BUY.stage}: ${BUY.size}`]);
-    if (BUY.earnings) { const d = Math.round((new Date(BUY.earnings) - new Date(today())) / 864e5); it.push([d > 7, `דוח בעוד ${d} ימים`]); }
+    const ed = BUY.earnings || BUY.e;
+    if (ed) { const d = daysTo(ed); it.push([d > 7, `דוח בעוד ${d} ימים (${ed.split('-').reverse().slice(0, 2).join('/')})`]); }
   }
   it.push([null, 'עכשיו ב-Blink: פקודת סטופ, ופקודת מכירה של חצי מהכמות ביעד 1']);
   $('bCheck').innerHTML = it.map(([ok, t]) => `<li>${ok === null ? '➜' : ok ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'} ${t}</li>`).join('');
@@ -357,7 +371,7 @@ function live(t, all) {
   Object.assign(r, {now: st.now, stage_now: st.stage, size: SIZE[st.stage], column_now: `${st.bulls}/${st.bears}`, status_now: st.status,
     pnl: r.held * (st.now - t.entry), pnl_pct: (st.now / t.entry - 1) * 100, value: r.held * st.now, hi, lo,
     to_stop: (t.stop / st.now - 1) * 100, to_tp1: t.tp1 ? (t.tp1 / st.now - 1) * 100 : null, to_tp2: t.tp2 ? (t.tp2 / st.now - 1) * 100 : null,
-    tp1_hit: !!(t.tp1 && hi >= t.tp1), tp2_hit: !!(t.tp2 && hi >= t.tp2)});
+    tp1_hit: !!(t.tp1 && hi >= t.tp1), tp2_hit: !!(t.tp2 && hi >= t.tp2), e: st.e, et: st.et});
   const m = [];
   if (r.now <= t.stop) m.push(['danger', 'הסגירה מתחת לסטופ. לפי השיטה יוצאים.']);
   else if (lo <= t.stop) m.push(['danger', 'המחיר נגע בסטופ מאז הקנייה. אם פקודת הסטופ ב-Blink בוצעה, לרשום מכירה.']);
@@ -365,6 +379,7 @@ function live(t, all) {
   if (r.tp2_hit) m.push(['success', 'הגיעה ליעד 2. יוצאים מהשאר, או סטופ נגרר של 2%-4%.']);
   else if (r.tp1_hit && !t.sells.length) m.push(['success', 'הגיעה ליעד 1. מוכרים חצי ומזיזים את הסטופ למחיר הכניסה.']);
   else if (r.tp1_hit && t.stop < t.entry) m.push(['warning', 'אחרי יעד 1 הסטופ צריך לעמוד על מחיר הכניסה.']);
+  if (st.e && daysTo(st.e) <= 7) m.push(['warning', `דוח ${daysTo(st.e) <= 1 ? (daysTo(st.e) ? 'מחר' : 'היום') : 'בעוד ' + daysTo(st.e) + ' ימים'}${st.et ? ' (' + st.et + ')' : ''}. המחיר יכול לקפוץ חזק לשני הכיוונים. לפי הצ'קליסט שלנו לא מוסיפים לפני דוח.`]);
   m.push(['info', `שלב ${st.stage} עכשיו: ${SIZE[st.stage]}.`]);
   r.advice = m;
   return r;
@@ -383,8 +398,29 @@ async function renderJournal(have) {
     ['רווח פתוח', usd(open.reduce((a, t) => a + (t.pnl || 0), 0))], ['רווח ממומש', usd(realized)]]
     .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
   $('posBody').innerHTML = open.length ? open.map(posCard).join('') : '<div class="card empty">אין עסקאות פתוחות. כשאתה קונה, לוחצים על "קניתי" ליד המניה בסריקה.</div>';
+  renderEarnings(open, all);
   renderHistory();
 }
+function renderEarnings(open, all) {
+  const watch = J.watch || [];
+  const rows = [...new Set([...open.map(t => t.symbol), ...watch])].map(sym => {
+    const st = all.stocks[sym] || {};
+    return {sym, e: st.e, et: st.et, st, held: open.some(t => t.symbol === sym), watched: watch.includes(sym)};
+  }).sort((a, b) => (a.e || '9999').localeCompare(b.e || '9999'));
+  $('earnBody').innerHTML = rows.length ? rows.map(r => `<div class="out row between">
+      <div class="row">${symLink(r.sym)} ${stageChip(r.st.stage, SIZE[r.st.stage])} <span class="muted">${r.held ? 'מוחזקת' : 'במעקב'}</span></div>
+      <div class="row">${earn(r.e, r.et, true)}${r.watched ? ` <button class="b small" onclick="unfollow('${r.sym}')" aria-label="הסר">✕</button>` : ''}</div></div>`).join('')
+    : '<div class="muted">עוד אין מניות. מוסיפים כאן, או בכפתור "מעקב" ליד מניה בסריקה.</div>';
+}
+async function follow(sym) {
+  sym = String(sym || '').trim().toUpperCase().replace('.', '-');
+  if (!sym) return;
+  try {
+    await change(j => { j.watch = j.watch || []; if (!j.watch.includes(sym)) j.watch.push(sym); }, `watch ${sym}`);
+    $('tvMsg').textContent = sym + ' נוסף למעקב';
+  } catch (e) { alert('לא נשמר: ' + e.message); }
+}
+async function unfollow(sym) { await change(j => { j.watch = (j.watch || []).filter(x => x !== sym); }, `unwatch ${sym}`); }
 function posCard(t) {
   const cell = (l, v, d) => `<div><div class="l">${l}</div><span class="n">${f2(v)}</span> ${d != null ? pct(d) : ''}</div>`;
   return `<div class="card">

@@ -150,6 +150,65 @@ def judge(row):
     return None
 
 
+TIME = {"time-pre-market": "לפני הפתיחה", "time-after-hours": "אחרי הסגירה"}
+
+
+def earnings_calendar(days=95):
+    """{symbol: [date, when]} for every company reporting in the next `days` business days,
+    from Nasdaq's earnings calendar (one request per day, all companies at once)."""
+    import requests
+    h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json"}
+
+    def day(d):
+        for _ in range(3):
+            try:
+                r = requests.get(f"https://api.nasdaq.com/api/calendar/earnings?date={d.date()}", headers=h, timeout=30)
+                return d, (r.json().get("data") or {}).get("rows") or []
+            except Exception:  # noqa: BLE001
+                pass
+        return d, []
+
+    out = {}
+    with ThreadPoolExecutor(4) as ex:
+        for d, rows in ex.map(day, pd.bdate_range(dt.date.today(), periods=days)):
+            for r in rows:
+                sym = str(r.get("symbol", "")).strip().replace(".", "-")
+                if sym and (sym not in out or str(d.date()) < out[sym][0]):
+                    out[sym] = [str(d.date()), TIME.get(r.get("time"), "")]
+    return out
+
+
+def earnings_all(symbols, progress=None):
+    """{symbol: [date, when]}: Yahoo's next earnings date for every name (about a minute for
+    2,300), with Nasdaq's calendar on top where it has the company (confirmed day + before/after)."""
+    import yfinance as yf
+    today = dt.date.today()
+
+    def one(sym):
+        try:
+            d = (yf.Ticker(sym).calendar or {}).get("Earnings Date") or []
+            d = [x for x in d if x >= today]
+            return sym, [str(min(d)), ""] if d else None
+        except Exception:  # noqa: BLE001
+            return sym, None
+
+    out = {}
+    with ThreadPoolExecutor(8) as ex:
+        for i, (sym, v) in enumerate(ex.map(one, symbols)):
+            if v:
+                out[sym] = v
+            if progress:
+                progress(i + 1)
+    try:
+        cal = earnings_calendar()
+    except Exception:  # noqa: BLE001
+        cal = {}
+    for sym in symbols:
+        if sym in cal:
+            out[sym] = cal[sym]
+    return out
+
+
 def earnings_date(sym):
     import yfinance as yf
     try:
@@ -222,12 +281,21 @@ def run_scan(name):
             except Exception:  # noqa: BLE001
                 pass
             JOB["done"] = i + 1
+        JOB.update(phase="מוריד תאריכי דוחות", done=0, total=len(compact))
+        cal = earnings_all(list(compact), progress=lambda n: JOB.update(done=n))
+        for sym, c in compact.items():
+            if sym in cal:
+                c["e"], c["et"] = cal[sym]
         save(os.path.join(DATA, "all_latest.json"), {"dates": [str(d.date()) for d in dates], "stocks": compact}, compact=True)
         counts = pd.Series([r["status"] for r in rows]).value_counts().to_dict()
         cands = [r for r in rows if r["status"] != "אין עמודה" or r.get("kind") == "breakout"]
         JOB.update(phase="בודק תאריכי דוחות", done=0, total=len(cands))
+        missing = [r for r in cands if r["symbol"] not in cal]     # Yahoo only where the calendar has nothing
+        for r in cands:
+            if r["symbol"] in cal:
+                r["earnings"], r["earnings_time"] = cal[r["symbol"]]
         with ThreadPoolExecutor(8) as ex:
-            for i, (r, e) in enumerate(zip(cands, ex.map(lambda r: earnings_date(r["symbol"]), cands))):
+            for i, (r, e) in enumerate(zip(missing, ex.map(lambda r: earnings_date(r["symbol"]), missing))):
                 r["earnings"] = e
                 JOB["done"] = i + 1
         for r in cands:
