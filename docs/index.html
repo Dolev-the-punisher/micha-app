@@ -115,6 +115,11 @@ details summary{cursor:pointer;color:var(--muted);font-size:14px;margin-top:10px
     </div>
     <div class="row" style="margin-top:12px"><button class="b primary" id="cSave">שמור ובדוק</button><span class="muted" id="cMsg"></span></div>
   </div>
+  <div class="card">
+    <h2>התראות</h2>
+    <p class="muted">אחרי כל סריקה, בערך חצי שעה אחרי סגירת השוק: מניה שלך נגעה בסטופ או הגיעה ליעד, דוח מתקרב אצל מניה שלך או במעקב, ומועמדות חדשות. מפעילים בנפרד בכל מכשיר. באייפון זה עובד רק מהאפליקציה שבמסך הבית.</p>
+    <div class="row" style="margin-top:12px"><button class="b primary" id="nOn">הפעל התראות במכשיר הזה</button><button class="b hidden" id="nOff">כבה</button><span class="muted" id="nMsg"></span></div>
+  </div>
   <div class="card muted">
     <b>התקנה כאפליקציה:</b> באייפון: בספארי, כפתור השיתוף ואז "הוסף למסך הבית". באנדרואיד: בכרום, שלוש הנקודות ואז "התקן אפליקציה". במחשב: בכרום או אדג', סמל ההתקנה בשורת הכתובת.
   </div>
@@ -498,10 +503,54 @@ $('cSave').onclick = async () => {
   } catch (e) { $('cMsg').textContent = 'לא מחובר: ' + e.message; }
 };
 
+// ---------- notifications (Web Push; alerts.py in the private repo sends them)
+const VAPID = 'BHa6q7KEGN7OQh4KY2wyp2Ykr__KHOFI6TOdOWacfcpnWyoNunzrgUqytdxib8QQMcylPsmx4lZMAawv-MEKutU';
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const device = () => /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android'
+  : /Mac/.test(navigator.userAgent) ? 'Mac' : 'Windows';
+async function pushFile(fn, msg) {        // read push.json, change it, write it back
+  const {owner} = cfg(), path = `/repos/${owner}/${JOURNAL_REPO}/contents/push.json`;
+  let data = {subs: []}, sha;
+  try { const f = await gh(path); data = JSON.parse(b64d(f.content)); sha = f.sha; } catch (e) { if (e.status !== 404) throw e; }
+  fn(data);
+  await gh(path, {method: 'PUT', body: JSON.stringify({message: msg, content: b64e(JSON.stringify(data, null, 1)), ...(sha ? {sha} : {})})});
+}
+async function pushState() {
+  if (!pushOK()) { $('nOn').disabled = true;
+    $('nMsg').textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'באייפון צריך לפתוח את האפליקציה מהאייקון במסך הבית.' : 'הדפדפן הזה לא תומך בהתראות.'; return; }
+  const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+  $('nOff').classList.toggle('hidden', !sub);
+  $('nOn').textContent = sub ? 'שלח שוב לשרת' : 'הפעל התראות במכשיר הזה';
+  if (sub) $('nMsg').textContent = 'ההתראות פועלות במכשיר הזה ✓';
+}
+$('nOn').onclick = async () => {
+  try {
+    if (!cfg().token) throw new Error('קודם מחברים את GitHub למעלה');
+    if (await Notification.requestPermission() !== 'granted') throw new Error('לא אישרת התראות. אפשר לשנות בהגדרות המכשיר.');
+    $('nMsg').textContent = 'מפעיל...';
+    const reg = await navigator.serviceWorker.ready;
+    const key = Uint8Array.from(atob(VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: key});
+    const j = sub.toJSON();
+    await pushFile(d => { d.subs = d.subs.filter(x => x.endpoint !== j.endpoint);
+      d.subs.push({endpoint: j.endpoint, keys: j.keys, device: device(), added: new Date().toISOString().slice(0, 10)}); }, 'notifications on: ' + device());
+    await pushState();
+    $('nMsg').textContent = 'מופעל ✓ תוך דקה-שתיים תגיע התראת בדיקה.';
+  } catch (e) { $('nMsg').textContent = 'לא הצליח: ' + e.message; }
+};
+$('nOff').onclick = async () => {
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if (sub) { const ep = sub.endpoint; await sub.unsubscribe(); await pushFile(d => { d.subs = d.subs.filter(x => x.endpoint !== ep); }, 'notifications off'); }
+    await pushState(); $('nMsg').textContent = 'ההתראות כבויות במכשיר הזה.';
+  } catch (e) { $('nMsg').textContent = 'לא הצליח: ' + e.message; }
+};
+
 // ---------- start
 async function init() { renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
 init();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(pushState).catch(() => {});
+else pushState();
 </script>
 </body>
 </html>

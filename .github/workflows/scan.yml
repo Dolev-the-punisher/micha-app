@@ -1,7 +1,8 @@
 name: scan
 on:
   schedule:
-    - cron: "15 22 * * 1-5"     # after the US close (22:15 UTC = 00:15 Israel, both summer and winter)
+    - cron: "30 20 * * 1-5"     # 30 min after the US close in summer (EDT)
+    - cron: "30 21 * * 1-5"     # 30 min after the US close in winter (EST); cloud_scan.py runs only once a day
   workflow_dispatch:             # the app's "scan now" button
 permissions:
   contents: write

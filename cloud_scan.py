@@ -4,8 +4,18 @@ import os
 import shutil
 import sys
 
+import datetime as dt
+from zoneinfo import ZoneInfo
+
 import micha_app
 
+# Scheduled twice (US summer and winter time): run once, 30 minutes after the close.
+if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+    ny = dt.datetime.now(ZoneInfo("America/New_York"))
+    done = json.load(open("docs/data/scan_latest.json", encoding="utf-8")).get("candle_date") if os.path.exists("docs/data/scan_latest.json") else ""
+    if ny.hour < 16 or done == ny.date().isoformat():
+        print("skip: market still open or today's scan is done")
+        sys.exit(0)
 micha_app.run_scan(os.environ.get("UNIVERSE", "all"))
 if micha_app.JOB["error"]:
     sys.exit(1)
