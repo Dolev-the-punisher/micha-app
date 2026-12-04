@@ -281,8 +281,8 @@ function candCard(r) {
       <span class="muted">${r.bulls}/${r.bears}${r.turn ? ' · נר הסתובבות ✓' : ''}</span></div>
       <div class="row"><button class="b small" onclick="follow('${r.symbol}')">מעקב</button><button class="b small primary" onclick="openBuy('${r.symbol}')">קניתי</button></div></div>
     <div class="grid">
-      ${cell('כניסה', `<span class="n">${f2(r.entry)}</span> ${pct(r.distance)}`)}${cell('סטופ', `<span class="n">${f2(r.stop)}</span>`)}
-      ${cell('יעד 1', `<span class="n">${f2(r.tp1)}</span> ${pct(r.gain1)}`)}${cell('יעד 2', `<span class="n">${f2(r.tp2)}</span>`)}
+      ${cell('כניסה', `<span class="n">${f2(r.entry)}</span> ${pct(r.distance)}`)}${cell('סטופ', `<span class="n">${f2(r.stop)}</span> ${r.stop && r.entry ? pct((r.stop / r.entry - 1) * 100) : ''}`)}
+      ${cell('יעד 1', `<span class="n">${f2(r.tp1)}</span> ${pct(r.gain1)}`)}${cell('יעד 2', `<span class="n">${f2(r.tp2)}</span> ${r.tp2 && r.entry ? pct((r.tp2 / r.entry - 1) * 100) : ''}`)}
       ${cell('יחס', `<span class="n">1:${r.rr}</span>`)}${cell('סגירה', `<span class="n">${f2(r.now)}</span>`)}${cell('דוח', earn(r.earnings || r.e, r.earnings_time || r.et))}
     </div><div class="muted">${r.size || ''}</div></div>`;
 }
