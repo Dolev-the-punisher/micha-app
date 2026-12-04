@@ -574,7 +574,11 @@ $('nOff').onclick = async () => {
 // ---------- start
 async function init() { renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
 init();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(pushState).catch(() => {});
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller;      // a new version took over: show it right away
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !window.__reloaded) { window.__reloaded = 1; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => { r.update(); pushState(); }).catch(() => {});
+}
 else pushState();
 </script>
 </body>
