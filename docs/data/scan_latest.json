@@ -6,7 +6,7 @@
   "כמעט מלאה": 8
  },
  "candle_date": "2026-12-30",
- "made": "2026-12-31 01:55",
+ "made": "2026-12-31 02:34",
  "good": [
   {
    "symbol": "CELH",
@@ -64,7 +64,6 @@
    "support": 33.04,
    "gain1": 8.8,
    "earnings": "2027-02-25",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -124,7 +123,6 @@
    "support": 47.02,
    "gain1": 4.4,
    "earnings": "2027-02-02",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -184,7 +182,6 @@
    "support": 52.98,
    "gain1": 8.9,
    "earnings": "2027-02-10",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -244,7 +241,6 @@
    "support": 69.87,
    "gain1": 8.0,
    "earnings": "2027-02-18",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -304,7 +300,6 @@
    "support": 73.21,
    "gain1": 28.6,
    "earnings": "2027-01-27",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -364,7 +359,6 @@
    "support": 44.25,
    "gain1": 9.4,
    "earnings": "2027-03-02",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -424,7 +418,6 @@
    "support": 81.1,
    "gain1": 13.5,
    "earnings": "2027-02-03",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NASDAQ"
   },
@@ -484,7 +477,6 @@
    "support": 29.51,
    "gain1": 4.8,
    "earnings": "2027-02-24",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   },
@@ -544,7 +536,6 @@
    "support": 195.59,
    "gain1": 17.0,
    "earnings": "2027-02-24",
-   "earnings_time": "",
    "reason": null,
    "exchange": "NYSE"
   }
@@ -606,7 +597,6 @@
    "support": 103.45,
    "gain1": 3.7,
    "earnings": "2027-02-25",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -665,7 +655,6 @@
    "support": 17.39,
    "gain1": 3.2,
    "earnings": "2027-03-01",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -724,7 +713,6 @@
    "support": 200.98,
    "gain1": 7.4,
    "earnings": "2027-02-17",
-   "earnings_time": "",
    "reason": "ברחה - עברה חצי מהדרך ליעד 1"
   },
   {
@@ -783,7 +771,6 @@
    "support": 87.79,
    "gain1": 21.6,
    "earnings": "2027-02-25",
-   "earnings_time": "",
    "reason": "הכניסה רחוקה (-5.1% מהמחיר)"
   },
   {
@@ -842,7 +829,6 @@
    "support": 18.47,
    "gain1": 19.7,
    "earnings": "2027-02-23",
-   "earnings_time": "",
    "reason": "הכניסה רחוקה (-6.1% מהמחיר)"
   },
   {
@@ -959,7 +945,6 @@
    "support": 7.19,
    "gain1": 0.4,
    "earnings": "2027-02-25",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -971,9 +956,9 @@
    "bulls": 3,
    "bears": 1,
    "status": "אין עמודה",
-   "stage": 3,
-   "stage_text": "שלב 3 - מתחילה להסתובב",
-   "size": "סה\"כ כ-50% מהסכום המתוכנן",
+   "stage": 4,
+   "stage_text": "שלב 4 - מעל הממוצעים ותופסת תאוצה",
+   "size": "משלימים ל-100% מהסכום המתוכנן",
    "turn": false,
    "items": {
     "candle": [
@@ -1018,7 +1003,6 @@
    "support": 316.17,
    "gain1": 2.4,
    "earnings": "2027-02-11",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1077,7 +1061,6 @@
    "support": 81.53,
    "gain1": 2.8,
    "earnings": "2027-02-25",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1136,7 +1119,6 @@
    "support": 42.15,
    "gain1": 3.0,
    "earnings": "2027-03-04",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1195,7 +1177,6 @@
    "support": 57.5,
    "gain1": 1.7,
    "earnings": "2027-02-11",
-   "earnings_time": "",
    "reason": "יעד 1 קרוב מדי (פחות מ-1:2)"
   },
   {
@@ -1254,7 +1235,6 @@
    "support": 26.64,
    "gain1": 5.4,
    "earnings": "2027-02-25",
-   "earnings_time": "",
    "reason": "המחיר כבר מתחת לסטופ"
   }
  ]
