@@ -7,6 +7,7 @@ const OwnChart = (() => {
     ['rect', '▭', 'מלבן'], ['measure', '↕', 'מדידה'], ['erase', '⌫', 'מחיקת ציור'], ['clear', '🗑', 'מחיקת כל הציורים']];
   let chart, candles, volume, ma20, ma150, lines = [], dates = [], sym = '', shown = '', tool = '', pending = null, hover = null;
   let drawings = [], last = '', showTable = localStorage.chartTable !== '0', levels = [];
+  let report = null;                     // {label, at}: the next earnings date and its place on the time axis
   const el = {};
 
   function build(root) {
@@ -121,28 +122,52 @@ const OwnChart = (() => {
     el.svg.style.width = `calc(100% - ${chart.priceScale('right').width()}px)`;
     el.svg.style.height = `calc(100% - ${chart.timeScale().height()}px)`;
     const all = pending && hover ? [...drawings, {k: tool, a: pending, b: hover}] : drawings;
-    const html = dates.length ? all.map(shape).join('') : '';
+    const html = dates.length ? reportLine() + all.map(shape).join('') : '';
     if (html !== last) el.svg.innerHTML = last = html;
   }
 
+  // ---------- next earnings report
+  const dayMonth = d => d.split('-').reverse().slice(0, 2).join('/');
+  function weekdaysBetween(a, b) {                 // trading days from a to b (market holidays not counted)
+    let n = 0;
+    for (const t = new Date(a + 'T12:00:00Z'), end = new Date(b + 'T12:00:00Z'); t < end;) {
+      t.setUTCDate(t.getUTCDate() + 1);
+      if (t.getUTCDay() % 6) n++;
+    }
+    return n;
+  }
+  function reportLine() {
+    if (!report) return '';
+    const x = chart.timeScale().logicalToCoordinate(report.at);
+    if (x == null) return '';
+    const h = el.svg.clientHeight, color = report.near ? '#ef5350' : '#d97706';
+    return `<line x1="${x}" y1="0" x2="${x}" y2="${h}" stroke="${color}" stroke-width="2" stroke-dasharray="6 4"/>` +
+      `<text x="${x - 5}" y="${h - 8}" fill="${color}" font-size="12" font-weight="700" text-anchor="end">${report.label}</text>`;
+  }
+  function reportRow(date, when) {                 // the line in the table; no date is not the same as no report
+    if (!date || daysTo(date) < 0) return '<span class="warn">תאריך הדוח לא ידוע</span>';
+    const n = daysTo(date), in_ = n === 0 ? 'היום' : n === 1 ? 'מחר' : `בעוד ${n} ימים`;
+    return n <= 7 ? `<span class="down"><b>⚠ דוח ${in_}, לא נכנסים</b></span>` : `דוח ${dayMonth(date)} · ${in_}`;
+  }
+
   // ---------- data + indicator
-  function table(m) {
+  function table(m, date, when) {
     const n = x => x.toFixed(1), col = s => s === 'עמודה מלאה' ? 'up' : s === 'כמעט מלאה' ? 'warn' : '';
     const rows = [`<b>שלב ${m.stage}${m.pullback ? ' (תיקון)' : ''}</b>`, `עמודה ${m.bulls}/${m.bears}`, `<span class="${col(m.status)}">${m.status}</span>`,
       {now: 'כניסה עכשיו', breakout: 'קניית פריצה', wait: 'מחכים לתמיכה'}[m.kind],
       isNaN(m.rr) ? '' : `<span class="${m.worth ? 'up' : 'down'}">יחס 1:${(Math.floor(m.rr * 10 + 1e-6) / 10).toFixed(1)} ${m.worth ? '✓' : '✗'}</span>`,
       isNaN(m.rr) ? '' : `<span class="up">רווח ${n((m.tp1 / m.entry - 1) * 100)}% ביעד 1</span>`,
       isNaN(m.rr) ? '' : `<span class="down">הפסד ${n((1 - m.stop / m.entry) * 100)}% בסטופ</span>`,
-      m.turn ? '<span class="up">נר הסתובבות ✓</span>' : ''].filter(Boolean);
+      m.turn ? '<span class="up">נר הסתובבות ✓</span>' : '', reportRow(date, when)].filter(Boolean);
     const items = m.items.map((v, i) => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${NAMES[i]} ${v > 0 ? '▲' : v < 0 ? '▼' : '–'}</span>`);
     return `<div>${rows.map(r => `<div>${r}</div>`).join('')}</div><div>${items.map(r => `<div>${r}</div>`).join('')}</div>`;
   }
 
-  async function show(root, symbol, version) {
+  async function show(root, symbol, version, [date, when] = []) {
     if (!chart) build(root);
-    const key = symbol + '|' + version;
+    const key = symbol + '|' + version + '|' + (date || '');
     if (key === shown) return;
-    shown = key; sym = symbol; pending = null; dates = []; levels = [];
+    shown = key; sym = symbol; pending = null; dates = []; levels = []; report = null;
     el.msg.textContent = 'טוען...'; el.box.innerHTML = '';
     lines.forEach(x => candles.removePriceLine(x)); lines = [];
     for (const s of [candles, volume, ma20, ma150]) s.setData([]);
@@ -163,6 +188,9 @@ const OwnChart = (() => {
     try { drawings = JSON.parse(localStorage.getItem('draw:' + symbol)) || []; } catch (e) { drawings = []; }
     candles.setData(d.t.map((t, i) => ({time: t, open: d.o[i], high: d.h[i], low: d.l[i], close: d.c[i]})));
     volume.setData(d.t.map((t, i) => ({time: t, value: d.v[i], color: d.c[i] >= d.o[i] ? 'rgba(38,166,154,.4)' : 'rgba(239,83,80,.4)'})));
+    const ahead = date && daysTo(date) >= 0;
+    if (ahead) report = {at: dates.length - 1 + weekdaysBetween(dates[dates.length - 1], date), near: daysTo(date) <= 7,
+      label: 'דוח ' + dayMonth(date)};
     const m = micha20(d);
     if (m) {
       const series = x => d.t.map((t, i) => isNaN(x[i]) ? {time: t} : {time: t, value: x[i]});
@@ -173,10 +201,12 @@ const OwnChart = (() => {
         levels.push(price);
         lines.push(candles.createPriceLine({price, color, title, lineWidth: 2, lineStyle: 0, axisLabelVisible: true}));
       }
-      el.box.innerHTML = table(m);
+      el.box.innerHTML = table(m, date, when);
       el.box.style.display = showTable ? '' : 'none';
     } else el.msg.textContent = 'אין מספיק היסטוריה לאינדיקטור';
-    chart.timeScale().setVisibleLogicalRange({from: dates.length - (root.clientWidth < 600 ? 65 : 130), to: dates.length + 8});
+    const span = root.clientWidth < 600 ? 73 : 138;         // candles plus the empty space on the right
+    const to = report && report.at - dates.length <= 45 ? Math.max(dates.length + 8, report.at + 4) : dates.length + 8;
+    chart.timeScale().setVisibleLogicalRange({from: to - span, to});
     candles.priceScale().applyOptions({autoScale: true});
   }
   return {show};

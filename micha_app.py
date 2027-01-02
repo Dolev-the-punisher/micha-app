@@ -251,6 +251,8 @@ def earnings_all(symbols, progress=None):
             return sym, None
 
     out = {}
+    if symbols:
+        one(symbols[0])     # alone first: eight threads fetching Yahoo's cookie at once get "Invalid Crumb"
     with ThreadPoolExecutor(8) as ex:
         for i, (sym, v) in enumerate(ex.map(one, symbols)):
             if v:
@@ -369,9 +371,15 @@ def run_scan(name):
         JOB.update(phase="מוריד תאריכי דוחות", done=0, total=len(compact))
         log("earnings")
         cal = earnings_all(list(compact), progress=lambda n: JOB.update(done=n))
+        before = load(os.path.join(DATA, "all_latest.json"), {}).get("stocks", {})
         for sym, c in compact.items():
+            old = before.get(sym, {})
             if sym in cal:
                 c["e"], c["et"] = cal[sym]
+            elif old.get("e", "") >= str(dt.date.today()):      # Yahoo refused this time: keep the known date
+                c["e"], c["et"] = old["e"], old.get("et", "")
+                cal[sym] = [c["e"], c["et"]]
+        log(f"earnings dates for {len(cal.keys() & compact.keys())} of {len(compact)}")
         save(os.path.join(DATA, "all_latest.json"), {"dates": [str(d.date()) for d in dates], "stocks": compact}, compact=True)
         counts = pd.Series([r["status"] for r in rows]).value_counts().to_dict()
         cands = [r for r in rows if r["status"] != "אין עמודה" or r.get("kind") == "breakout"]

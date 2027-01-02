@@ -477,7 +477,11 @@ function showChart() {
   $('chMode').textContent = own ? 'TradingView' : 'Micha 20';
   $('ownBox').classList.toggle('hidden', !own);
   $('tvBox').classList.toggle('hidden', own);
-  if (own) return void OwnChart.show($('ownBox'), sym, SCAN?.made || '');
+  if (own) return void loadAll().then(() => {        // the next report date, drawn on the chart
+    if (CH.sym !== sym) return;
+    const [e, et] = earnOf(sym);
+    OwnChart.show($('ownBox'), sym, SCAN?.made || '', e ? [e, et] : [R[sym]?.earnings || R[sym]?.e, R[sym]?.earnings_time || R[sym]?.et]);
+  });
   const key = [sym, ex, dark].join();
   if (key === CH_SHOWN) return;                      // keep the drawings when coming back to the tab
   CH_SHOWN = key;
