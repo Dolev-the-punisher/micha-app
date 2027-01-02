@@ -87,15 +87,40 @@ a{color:var(--accent)}
 .mk .l{color:var(--muted);font-size:12px}.mk .v{font-size:19px;font-weight:800}
 .prog{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin-top:12px}
 .prog>div{height:100%;width:3%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s linear}
-#chBox{height:calc(100vh - 320px);height:calc(100dvh - 320px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:380px;
-  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);margin:10px 0 6px;direction:ltr}
-#chMine{display:block;text-align:center;text-decoration:none;margin-top:8px;padding:8px;border-radius:11px;font-weight:700;
+/* search + candidate cards */
+.search{display:flex;gap:8px;margin-bottom:12px}.search input{flex:1;min-width:0;text-transform:uppercase;background:var(--card);padding:12px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-bottom:12px}.cards .card{margin:0}
+.price{font-size:18px;font-weight:800}
+.plan{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 8px;text-align:center}
+.plan>div{background:var(--soft);border-radius:11px;padding:6px 2px;min-width:0}
+.plan .l{color:var(--muted);font-size:11.5px}.plan .v{font-weight:800;font-size:15px}.plan .d{font-size:11.5px;min-height:18px}
+.plan .stop{background:var(--bad-bg)}.plan .tp{background:var(--ok-bg)}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.acts .b{padding:9px 4px}
+/* chart tab */
+#tab-chart{display:flex;flex-direction:column;height:calc(100vh - 180px);height:calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:480px}
+#tab-chart .bar{display:flex;gap:8px;align-items:center}
+#chSym{width:90px;text-transform:uppercase}
+#chMine{margin-inline-start:auto;text-align:center;text-decoration:none;padding:9px 12px;border-radius:11px;font-weight:700;line-height:1.3;
   background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none;flex:none}
+.chips button{direction:ltr;white-space:nowrap;padding:4px 12px;font-size:13px}.chips button.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.chips:empty,#chPlan:empty{display:none}
+#chPlan{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;padding-top:8px}
+#chBox{flex:1;min-height:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);margin-top:8px;direction:ltr}
 #chClose{display:none}
 body.full{overflow:hidden}
-body.full #chBox{position:fixed;inset:0;z-index:20;height:auto;margin:0;border:0;border-radius:0;
+body.full #chBox{position:fixed;inset:0;z-index:20;margin:0;border:0;border-radius:0;
   padding:calc(44px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
 body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(safe-area-inset-top));left:8px}
+/* computer: the menu moves to the side and the page uses the width */
+@media (min-width:900px){
+  body{padding-bottom:24px;padding-right:112px}
+  header .in,main{max-width:1200px}
+  nav{top:50%;bottom:auto;left:auto;right:14px;transform:translateY(-50%);flex-direction:column;width:86px}
+  nav button{padding:10px 2px;font-size:12.5px}
+  #tab-chart{height:calc(100vh - 120px)}
+  #tab-set{max-width:640px;margin:0 auto}
+}
 .hidden{display:none!important}
 </style>
 </head>
@@ -104,12 +129,8 @@ body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(sa
 <main>
 
 <section id="tab-scan">
-  <div class="card" id="mkt">
-    <div class="row between"><h2>מצב השוק</h2><a class="b small" style="text-decoration:none" href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">מדד פחד וחמדנות של CNN ↗</a></div>
-    <div class="muted" id="mktInfo">טוען...</div>
-    <div class="mk" id="mktBody"></div>
-    <div class="muted" id="mktRule">מיכה על מדד הפחד והחמדנות: הוא מודד את מצב הרוח של השוק, ומשתמשים בו יחד עם הניתוח הטכני, לא במקומו. אם המדד בפחד אבל השוק עולה, סימן שרק מעט מניות גדולות מושכות את השוק למעלה.</div>
-  </div>
+  <div class="search"><input id="oneSym" placeholder="בדיקת מניה: TFIN" dir="ltr" autocomplete="off" aria-label="בדיקת מניה"><button class="b primary" id="oneBtn">בדוק</button></div>
+  <div id="oneBody"></div>
   <div class="card">
     <div class="row between">
       <div><h2>מועמדות לכניסה</h2><div class="muted" id="scanInfo">טוען...</div></div>
@@ -117,30 +138,37 @@ body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(sa
     </div>
     <div class="prog hidden" id="runBar"><div id="runFill"></div></div>
     <div class="muted" id="runInfo" style="margin-top:6px"></div>
-    <div class="row" style="margin-top:10px">
-      <button class="b" id="tvDl">הורד רשימה ל-TradingView</button>
-      <button class="b" id="tvCopy">העתק רשימה</button>
-      <span class="muted" id="tvMsg"></span>
-    </div>
   </div>
   <div id="scanBody"></div>
+  <div class="card" id="mkt">
+    <h2>מצב השוק</h2>
+    <div class="muted" id="mktInfo">טוען...</div>
+    <div class="mk" id="mktBody"></div>
+    <details><summary>מדד הפחד והחמדנות</summary>
+      <div class="muted" id="mktRule">מיכה: המדד מודד את מצב הרוח של השוק, ומשתמשים בו יחד עם הניתוח הטכני, לא במקומו. אם המדד בפחד אבל השוק עולה, סימן שרק מעט מניות גדולות מושכות את השוק למעלה.</div>
+      <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">מדד הפחד והחמדנות של CNN ↗</a>
+    </details>
+  </div>
   <div class="card">
-    <h2>בדיקת מניה אחת</h2>
-    <div class="row"><input id="oneSym" placeholder="TFIN" dir="ltr" style="width:130px;text-transform:uppercase"><button class="b" id="oneBtn">בדוק</button></div>
-    <div id="oneBody"></div>
+    <div class="row">
+      <button class="b small" id="tvDl">הורד רשימה ל-TradingView</button>
+      <button class="b small" id="tvCopy">העתק רשימה</button>
+      <span class="muted" id="tvMsg"></span>
+    </div>
   </div>
 </section>
 
 <section id="tab-chart" class="hidden">
-  <div class="row">
-    <input id="chSym" dir="ltr" autocapitalize="characters" autocomplete="off" style="width:110px;text-transform:uppercase" aria-label="סימול">
+  <div class="bar">
+    <input id="chSym" dir="ltr" autocapitalize="characters" autocomplete="off" aria-label="סימול">
     <button class="b" id="chGo">הצג</button>
-    <button class="b" id="chFull">מסך מלא</button>
-    </div>
-  <a id="chMine" target="_blank" rel="noopener">פתח ב-TradingView שלי ↗</a>
+    <button class="b" id="chFull" aria-label="מסך מלא" title="מסך מלא">⛶</button>
+    <a id="chMine" target="_blank" rel="noopener" title="פתיחה ב-TradingView שלי">TradingView ↗</a>
+  </div>
+  <div class="chips" id="chChips"></div>
+  <div id="chPlan"></div>
   <div id="chBox"></div>
   <button class="b small" id="chClose">סגור ✕</button>
-  <div class="muted">כלי הציור בסרגל שבצד הגרף. ציורים שעושים כאן לא נשמרים בחשבון TradingView. כדי לשמור, מציירים ב-TradingView שלך.</div>
 </section>
 
 <section id="tab-pos" class="hidden">
@@ -187,7 +215,7 @@ body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(sa
 <nav>
   <button class="on" data-tab="scan"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>סריקה</button>
   <button data-tab="chart"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 16v5M17 3v6M17 19v2"/><rect x="4.5" y="6" width="5" height="10" rx="1"/><rect x="14.5" y="9" width="5" height="10" rx="1"/></svg>גרף</button>
-  <button data-tab="pos"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>העסקאות שלי</button>
+  <button data-tab="pos"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>עסקאות</button>
   <button data-tab="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>היסטוריה</button>
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>הגדרות</button>
 </nav>
@@ -303,16 +331,15 @@ const SECTIONS = [['FULL_COLUMN', 'עמודה מלאה - נכנסים בהסתו
                   ['BREAKOUT', 'קניית פריצה - פקודה מעט מעל ההתנגדות', r => r.kind === 'breakout']];
 function candCard(r) {
   R[r.symbol] = r;
-  const cell = (l, v) => `<div><div class="l">${l}</div>${v}</div>`;
+  const vs = x => x && r.entry ? pct((x / r.entry - 1) * 100) : '';
+  const cell = (cls, l, v, d) => `<div class="${cls}"><div class="l">${l}</div><div class="v n">${f2(v)}</div><div class="d">${d}</div></div>`;
   return `<div class="card">
-    <div class="row between"><div class="row">${symLink(r.symbol, r.exchange)} ${stageChip(r.stage, r.size)}
-      <span class="muted">${r.bulls}/${r.bears}${r.turn ? ' · נר הסתובבות ✓' : ''}</span></div>
-      <div class="row"><button class="b small" onclick="follow('${r.symbol}')">מעקב</button><button class="b small primary" onclick="openBuy('${r.symbol}')">קניתי</button></div></div>
-    <div class="grid">
-      ${cell('כניסה', `<span class="n">${f2(r.entry)}</span> ${pct(r.distance)}`)}${cell('סטופ', `<span class="n">${f2(r.stop)}</span> ${r.stop && r.entry ? pct((r.stop / r.entry - 1) * 100) : ''}`)}
-      ${cell('יעד 1', `<span class="n">${f2(r.tp1)}</span> ${pct(r.gain1)}`)}${cell('יעד 2', `<span class="n">${f2(r.tp2)}</span> ${r.tp2 && r.entry ? pct((r.tp2 / r.entry - 1) * 100) : ''}`)}
-      ${cell('יחס', `<span class="n">1:${r.rr}</span>`)}${cell('סגירה', `<span class="n">${f2(r.now)}</span>`)}${cell('דוח', earn(r.earnings || r.e, r.earnings_time || r.et))}
-    </div><div class="muted">${r.size || ''}</div></div>`;
+    <div class="row between"><div class="row">${symLink(r.symbol, r.exchange)} ${stageChip(r.stage, r.size)}</div><span class="price n">${f2(r.now)}</span></div>
+    <div class="muted">עמודה ${r.bulls}/${r.bears}${r.turn ? ' · נר הסתובבות ✓' : ''} · יחס 1:${r.rr ?? '-'}</div>
+    <div class="plan">${cell('', 'כניסה', r.entry, pct(r.distance))}${cell('stop', 'סטופ', r.stop, vs(r.stop))}${cell('tp', 'יעד 1', r.tp1, vs(r.tp1))}${cell('tp', 'יעד 2', r.tp2, vs(r.tp2))}</div>
+    <div class="muted">דוח: ${earn(r.earnings || r.e, r.earnings_time || r.et, true)}</div>
+    <div class="muted">${r.size || ''}</div>
+    <div class="acts"><button class="b" onclick="openChart('${r.symbol}', '${r.exchange || ''}')">גרף</button><button class="b primary" onclick="openBuy('${r.symbol}')">קניתי</button><button class="b" onclick="follow('${r.symbol}')">מעקב</button></div></div>`;
 }
 function renderScan(s) {
   SCAN = s;
@@ -323,7 +350,7 @@ function renderScan(s) {
   let html = '';
   for (const [, title, test] of SECTIONS) {
     const rows = s.good.filter(test);
-    html += `<h3>${title} (${rows.length})</h3>` + (rows.length ? rows.map(candCard).join('') : '<div class="muted">אין כרגע</div>');
+    html += `<h3>${title} (${rows.length})</h3>` + (rows.length ? `<div class="cards">${rows.map(candCard).join('')}</div>` : '<div class="muted">אין כרגע</div>');
   }
   html += `<details class="card"><summary>נפסלו (${s.out.length}) ולמה</summary>${s.out.map(r =>
     `<div class="out">${symLink(r.symbol)} ${stageChip(r.stage)} <span class="muted">${r.bulls}/${r.bears}</span> · ${esc(r.reason)}</div>`).join('')}</details>`;
@@ -433,6 +460,7 @@ function showChart() {
   const {sym, ex} = CH, dark = matchMedia('(prefers-color-scheme: dark)').matches;
   $('chSym').value = sym;
   $('chMine').href = chart(sym, ex);
+  chartExtras();
   const key = [sym, ex, dark].join();
   if (key === CH_SHOWN) return;                      // keep the drawings when coming back to the tab
   CH_SHOWN = key;
@@ -447,6 +475,17 @@ function showChart() {
     studies: ['STD;SMA', 'STD;CCI'], support_host: 'https://www.tradingview.com'});
   box.appendChild(s);
   $('chBox').replaceChildren(box);
+}
+async function chartExtras() {          // one tap to the candidates and holdings, and the plan of the shown stock
+  const list = new Map((SCAN?.good || []).map(r => [r.symbol, r.exchange || '']));
+  [...(J?.trades || []).filter(t => t.status === 'open').map(t => t.symbol), ...(J?.watch || [])].forEach(x => list.has(x) || list.set(x, ''));
+  $('chChips').innerHTML = [...list].map(([x, e]) => `<button class="b${x === CH.sym ? ' on' : ''}" onclick="openChart('${cleanSym(x)}', '${e}')">${cleanSym(x)}</button>`).join('');
+  const sym = CH.sym, all = await loadAll();
+  if (sym !== CH.sym) return;
+  const held = (J?.trades || []).find(t => t.status === 'open' && t.symbol === sym);
+  const r = held || (SCAN?.good || []).find(x => x.symbol === sym) || all.stocks[sym];
+  const item = (l, v, cls = '') => v ? `<span class="${cls}">${l} <b class="n">${f2(v)}</b></span>` : '';
+  $('chPlan').innerHTML = r ? item(held ? 'קנייה' : 'כניסה', r.entry) + item('סטופ', r.stop, 'neg') + item('יעד 1', r.tp1, 'pos') + item('יעד 2', r.tp2, 'pos') : '';
 }
 function openChart(sym, ex) {
   sym = cleanSym(sym);
