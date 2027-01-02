@@ -117,6 +117,7 @@ const OwnChart = (() => {
   function frame() {                      // redraw after every scroll, zoom or price-scale drag
     requestAnimationFrame(frame);
     if (!el.svg.clientWidth) return;
+    el.box.style.right = chart.priceScale('right').width() + 6 + 'px';   // top right, just left of the price axis
     el.svg.style.width = `calc(100% - ${chart.priceScale('right').width()}px)`;
     el.svg.style.height = `calc(100% - ${chart.timeScale().height()}px)`;
     const all = pending && hover ? [...drawings, {k: tool, a: pending, b: hover}] : drawings;
