@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # a queued second run must see what the first one already scanned
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
