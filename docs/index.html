@@ -34,6 +34,8 @@ header h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px;line-heigh
 header .sub{font-size:12px;color:var(--muted)}
 .pill{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap}
 .pill:empty{display:none}
+#fear{font:inherit;font-size:12px;cursor:pointer;font-weight:700;color:var(--text)}
+#fear i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;background:var(--dot)}
 main{max-width:900px;margin:0 auto;padding:16px 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -147,7 +149,7 @@ aside .stats{grid-template-columns:repeat(3,1fr);gap:6px}aside .stat{padding:7px
 </style>
 </head>
 <body>
-<header><div class="in"><div class="brand"><div class="logo">DS</div><div><h1 dir="ltr">Dolev's Stocks</h1><div class="sub">שיטת ה-20 של מיכה</div></div></div><div class="row"><span class="pill" id="hdr"></span><button class="b small" id="setBtn" aria-label="הגדרות" title="הגדרות" onclick="setDlg.showModal()">⚙</button></div></div></header>
+<header><div class="in"><div class="brand"><div class="logo">DS</div><div><h1 dir="ltr">Dolev's Stocks</h1><div class="sub">שיטת ה-20 של מיכה</div></div></div><div class="row" style="justify-content:flex-end"><button type="button" class="pill hidden" id="fear"></button><span class="pill" id="hdr"></span><button class="b small" id="setBtn" aria-label="הגדרות" title="הגדרות" onclick="setDlg.showModal()">⚙</button></div></div></header>
 <main>
 
 <section id="tab-chart">
@@ -771,6 +773,12 @@ async function renderMarket() {
   if (!m) { $('mkt').classList.add('hidden'); return; }
   const [y, mo, d] = m.date.split('-');
   $('mktInfo').textContent = (m.live ? `נכון ל-${m.live}, השוק עוד פתוח.` : `סגירה של ${d}/${mo}.`) + ' מעל או מתחת לממוצע 20 ימים.';
+  const v = m.items.find(i => i.sym === '^VIX');                     // the fear index, always in sight at the top
+  $('fear').classList.toggle('hidden', !v);
+  if (v) {
+    $('fear').innerHTML = `<i style="--dot:${v.close < 20 ? '#22c55e' : v.close < 30 ? '#f59e0b' : '#ef4444'}"></i>מדד הפחד ${v.close.toFixed(1)} · ${VIX_TEXT(v.close)}`;
+    $('fear').onclick = () => { $('mkt').open = true; $('mkt').scrollIntoView({behavior: 'smooth', block: 'center'}); };
+  }
   $('mktBody').innerHTML = m.items.map(i => i.sym === '^VIX'
     ? `<div><div class="l">מדד הפחד VIX</div><div class="v n">${f2(i.close)}</div><div class="muted">${VIX_TEXT(i.close)} · היום <span class="n ${i.chg > 0 ? 'neg' : 'pos'}">${i.chg > 0 ? '+' : ''}${i.chg.toFixed(1)}%</span></div></div>`
     : `<div><div class="l">${i.name}</div><div class="v n">${pct(i.chg)}</div><div class="muted ${i.above ? 'pos' : 'neg'}">${i.above ? 'מעל ממוצע 20 ▲' : 'מתחת לממוצע 20 ▼'}</div></div>`).join('');
