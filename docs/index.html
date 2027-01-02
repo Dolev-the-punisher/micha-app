@@ -122,6 +122,27 @@ body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(sa
   aside .grid{grid-template-columns:repeat(3,1fr)}
 }
 aside .stats{grid-template-columns:repeat(3,1fr);gap:6px}aside .stat{padding:7px 9px}aside .stat .v{font-size:17px}
+#ownBox,#tvBox{height:100%}
+#ownBox{display:flex}
+.oc-tools{display:flex;flex-direction:column;gap:2px;padding:4px 3px;border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:none}
+.oc-tools button{width:32px;height:32px;flex:none;border:0;border-radius:8px;background:none;color:var(--text);font-size:17px;cursor:pointer}
+.oc-tools button.on{background:var(--accent-bg);color:var(--accent)}
+.oc-main{position:relative;flex:1;min-width:0;isolation:isolate}
+.oc-chart{position:absolute;inset:0}
+.oc-svg{position:absolute;left:0;top:0;z-index:3;overflow:hidden;touch-action:none;cursor:crosshair}
+.oc-box{position:absolute;z-index:4;top:6px;left:6px;display:flex;gap:10px;direction:rtl;pointer-events:none;font-size:11.5px;line-height:1.45;
+  background:rgba(10,12,20,.74);color:#e8eaf1;border-radius:10px;padding:6px 9px}
+.oc-box:empty{display:none}
+@media (max-width:520px){
+  #tab-chart{height:78vh;height:78dvh;min-height:520px}
+  #tab-chart .bar{gap:5px}
+  #tab-chart .bar button,#chMine{padding-left:8px;padding-right:8px;font-size:13px}
+  #chSym{min-width:76px}
+  .oc-box{font-size:10px;line-height:1.35;gap:7px;padding:4px 6px;background:rgba(10,12,20,.62)}
+}
+.oc-box .up{color:#4ade80}.oc-box .down{color:#f87171}.oc-box .warn{color:#fde047}
+.oc-msg{position:absolute;inset:40% 16px auto;text-align:center;direction:rtl;color:var(--muted);z-index:2}
+.oc-msg:empty{display:none}
 .hidden{display:none!important}
 </style>
 </head>
@@ -133,10 +154,11 @@ aside .stats{grid-template-columns:repeat(3,1fr);gap:6px}aside .stat{padding:7px
   <div class="bar">
     <input id="chSym" dir="ltr" placeholder="חיפוש: TFIN" autocapitalize="characters" autocomplete="off" aria-label="חיפוש מניה">
     <button class="b" id="chGo">הצג</button>
+    <button class="b" id="chMode" title="מעבר בין הגרף של Micha 20 לגרף TradingView המלא"></button>
     <button class="b" id="chFull" aria-label="מסך מלא" title="מסך מלא">⛶</button>
-    <a id="chMine" target="_blank" rel="noopener" title="פתיחה ב-TradingView שלי">TradingView ↗</a>
+    <a id="chMine" target="_blank" rel="noopener" title="פתיחה ב-TradingView שלי">שלי ↗</a>
   </div>
-  <div id="chBox"></div>
+  <div id="chBox"><div id="ownBox"></div><div id="tvBox" class="hidden"></div></div>
   <button class="b small" id="chClose">סגור ✕</button>
 </section>
 
@@ -231,6 +253,9 @@ aside .stats{grid-template-columns:repeat(3,1fr);gap:6px}aside .stat{padding:7px
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="b" onclick="sellDlg.close()">ביטול</button><button class="b primary" id="sSave">שמור</button></div>
 </dialog>
 
+<script src="lw.js"></script>
+<script src="micha20.js"></script>
+<script src="ownchart.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 const APP_REPO = 'micha-app', JOURNAL_REPO = 'micha-journal', WORKFLOW = 'scan.yml';
@@ -448,6 +473,11 @@ function showChart() {
   $('chMine').href = chart(sym, ex);
   markSelected();
   showPanel();
+  const own = (localStorage.chartMode || 'own') === 'own';
+  $('chMode').textContent = own ? 'TradingView' : 'Micha 20';
+  $('ownBox').classList.toggle('hidden', !own);
+  $('tvBox').classList.toggle('hidden', own);
+  if (own) return void OwnChart.show($('ownBox'), sym, SCAN?.made || '');
   const key = [sym, ex, dark].join();
   if (key === CH_SHOWN) return;                      // keep the drawings when coming back to the tab
   CH_SHOWN = key;
@@ -456,13 +486,13 @@ function showChart() {
   box.className = 'tradingview-widget-container'; box.style.cssText = 'height:100%;width:100%';
   box.innerHTML = '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
   s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
-  s.onerror = () => { CH_SHOWN = ''; $('chBox').innerHTML = '<div class="empty" dir="rtl">הגרף לא נטען. בודקים את החיבור לאינטרנט ולוחצים "הצג".</div>'; };
+  s.onerror = () => { CH_SHOWN = ''; $('tvBox').innerHTML = '<div class="empty" dir="rtl">הגרף לא נטען. בודקים את החיבור לאינטרנט ולוחצים "הצג".</div>'; };
   s.textContent = JSON.stringify({autosize: true, symbol: (ex ? ex + ':' : '') + sym.replace('-', '.'), interval: 'D',
     timezone: 'Asia/Jerusalem', theme: dark ? 'dark' : 'light', style: '1', locale: 'he_IL',
     hide_side_toolbar: false, hide_top_toolbar: false, withdateranges: true, allow_symbol_change: false, save_image: true,
     studies: ['STD;SMA', 'STD;CCI'], support_host: 'https://www.tradingview.com'});
   box.appendChild(s);
-  $('chBox').replaceChildren(box);
+  $('tvBox').replaceChildren(box);
 }
 async function showPanel() {          // what we know about the stock on the chart: my trade, or the scan's plan
   const sym = CH.sym, all = await loadAll();
@@ -486,6 +516,7 @@ function openChart(sym, ex) {
 }
 $('chGo').onclick = () => { openChart($('chSym').value, cleanSym($('chSym').value) === CH.sym ? CH.ex : ''); $('chSym').blur(); };
 $('chSym').addEventListener('keydown', e => e.key === 'Enter' && $('chGo').click());
+$('chMode').onclick = () => { localStorage.chartMode = (localStorage.chartMode || 'own') === 'own' ? 'tv' : 'own'; showChart(); };
 $('chFull').onclick = () => document.body.classList.add('full');
 $('chClose').onclick = () => document.body.classList.remove('full');
 

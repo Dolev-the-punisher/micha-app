@@ -25,7 +25,15 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
       - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # the candles for the app's chart live on their own branch, replaced every scan so the history does not grow
+          if [ -d micha_app_data/bars ]; then
+            (cd micha_app_data && rm -rf pub && mkdir pub && cp -r bars pub/ && cd pub && git init -q && git checkout -q -b data && git add bars &&
+             git -c user.name=micha-scan -c user.email=actions@users.noreply.github.com commit -qm "candles $(date -u +%F)" &&
+             git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" data)
+          fi
           git config user.name "micha-scan"
           git config user.email "actions@users.noreply.github.com"
           git add docs/data micha_app_data/universe.txt

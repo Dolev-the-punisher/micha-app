@@ -323,6 +323,17 @@ def log(text):                 # in the GitHub run log, to see where the time go
     print(f"{dt.datetime.now():%H:%M:%S} {text}", flush=True)
 
 
+def save_bars(data, keep=400):
+    """One small file of daily candles per stock, for the chart in the phone app."""
+    folder = os.path.join(DATA, "bars")
+    os.makedirs(folder, exist_ok=True)
+    for sym, (_, bars) in data.items():
+        b = bars.tail(keep)
+        save(os.path.join(folder, f"{sym}.json"),
+             {"t": [str(d.date()) for d in b.index], "v": [int(x) for x in b["volume"]],
+              **{k[0]: [num(x, 4) for x in b[k]] for k in ("open", "high", "low", "close")}}, compact=True)
+
+
 def run_scan(name):
     try:
         log("universe")
@@ -339,6 +350,7 @@ def run_scan(name):
         if have < 0.9 * len(data):               # never publish yesterday's candles under today's date
             raise RuntimeError(f"הנר של {day.date()} קיים רק ל-{have} מתוך {len(data)} מניות")
         JOB.update(phase="מחשב את השיטה", done=0, total=len(data))
+        save_bars(data)
         log("analyze")
         rows, compact = [], {}
         indexes = [b.index for _, b in data.values()]
