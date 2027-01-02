@@ -9,14 +9,17 @@ from zoneinfo import ZoneInfo
 
 import micha_app
 
-# Scheduled twice (US summer and winter time): run once, 30 minutes after the close.
+# Scheduled several times: the first run after a session closes scans it, the others skip in seconds.
 if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
     ny = dt.datetime.now(ZoneInfo("America/New_York"))
     done = json.load(open("docs/data/scan_latest.json", encoding="utf-8")).get("candle_date") if os.path.exists("docs/data/scan_latest.json") else ""
     # the last session that has closed: GitHub can start a scheduled run hours late, even after midnight
-    last = ny.date() if ny.hour >= 16 else ny.date() - dt.timedelta(days=1)
-    while last.weekday() >= 5:
-        last -= dt.timedelta(days=1)
+    try:
+        last = micha_app.last_session().date()          # knows the market holidays
+    except Exception:  # noqa: BLE001
+        last = ny.date() if ny.hour >= 16 else ny.date() - dt.timedelta(days=1)
+        while last.weekday() >= 5:
+            last -= dt.timedelta(days=1)
     if (done or "") >= last.isoformat():
         print("skip: the last closed session is already scanned")
         sys.exit(0)
