@@ -74,7 +74,7 @@ def us_stocks(min_cap: float = 1e9) -> list:
     rows = []
     for ex in ("nasdaq", "nyse", "amex"):
         r = requests.get(f"https://api.nasdaq.com/api/screener/stocks?tableonly=true&limit=10000&exchange={ex}",
-                         headers=h, timeout=60)
+                         headers=h, timeout=15)
         rows += r.json()["data"]["table"]["rows"]
     df = pd.DataFrame(rows)
     df["cap"] = pd.to_numeric(df["marketCap"].astype(str).str.replace(",", ""), errors="coerce")

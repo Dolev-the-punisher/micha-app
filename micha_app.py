@@ -211,13 +211,19 @@ def earnings_calendar(days=95):
     import requests
     h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept": "application/json"}
 
+    failed = []              # in a row: Nasdaq sometimes never answers GitHub's servers, and 95 days of waiting took 38 minutes
+
     def day(d):
-        for _ in range(3):
+        for _ in range(2):
+            if len(failed) >= 4:
+                break
             try:
-                r = requests.get(f"https://api.nasdaq.com/api/calendar/earnings?date={d.date()}", headers=h, timeout=30)
-                return d, (r.json().get("data") or {}).get("rows") or []
+                r = requests.get(f"https://api.nasdaq.com/api/calendar/earnings?date={d.date()}", headers=h, timeout=10)
+                rows = (r.json().get("data") or {}).get("rows") or []
+                failed.clear()
+                return d, rows
             except Exception:  # noqa: BLE001
-                pass
+                failed.append(d)
         return d, []
 
     out = {}
@@ -313,12 +319,18 @@ def universe(name):
     return open(cache).read().split()
 
 
+def log(text):                 # in the GitHub run log, to see where the time goes
+    print(f"{dt.datetime.now():%H:%M:%S} {text}", flush=True)
+
+
 def run_scan(name):
     try:
+        log("universe")
         JOB.update(running=True, phase="טוען את רשימת המניות", done=0, total=0, error=None,
                    started=dt.datetime.now().strftime("%H:%M"))
         symbols = list(dict.fromkeys(universe(name)))
         JOB.update(phase="מוריד נתונים", total=len(symbols))
+        log(f"download {len(symbols)}")
         data = download(symbols, progress=lambda n: JOB.update(done=n))
         if len(data) < 0.8 * len(symbols):       # Yahoo refused part of the list: keep the last good scan
             raise RuntimeError(f"ירדו נתונים רק ל-{len(data)} מתוך {len(symbols)} מניות")
@@ -327,6 +339,7 @@ def run_scan(name):
         if have < 0.9 * len(data):               # never publish yesterday's candles under today's date
             raise RuntimeError(f"הנר של {day.date()} קיים רק ל-{have} מתוך {len(data)} מניות")
         JOB.update(phase="מחשב את השיטה", done=0, total=len(data))
+        log("analyze")
         rows, compact = [], {}
         indexes = [b.index for _, b in data.values()]
         last = max((i[-1] for i in indexes), default=None)
@@ -342,6 +355,7 @@ def run_scan(name):
                 pass
             JOB["done"] = i + 1
         JOB.update(phase="מוריד תאריכי דוחות", done=0, total=len(compact))
+        log("earnings")
         cal = earnings_all(list(compact), progress=lambda n: JOB.update(done=n))
         for sym, c in compact.items():
             if sym in cal:
@@ -373,6 +387,7 @@ def run_scan(name):
         save(os.path.join(DATA, f"scan_{dt.date.today()}.json"), result)
         save(os.path.join(DATA, "scan_latest.json"), result)
         JOB.update(phase="הסתיים")
+        log("done")
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
         JOB.update(error=str(e), phase="שגיאה")
