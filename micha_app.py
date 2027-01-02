@@ -78,10 +78,56 @@ def save(path, obj, compact=False):
     os.replace(tmp, path)
 
 
+COLS = ["open", "high", "low", "close", "volume"]
+
+
+def daily_from_hourly(h):
+    """One bar per session from Yahoo's 60-minute bars, on New York dates."""
+    h = h.rename(columns=str.lower)[COLS].dropna()
+    idx = pd.to_datetime(h.index)
+    if idx.tz is not None:
+        idx = idx.tz_convert("America/New_York").tz_localize(None)
+    return h.groupby(idx.normalize()).agg({"open": "first", "high": "max", "low": "min", "close": "last", "volume": "sum"})
+
+
+def last_session():
+    """The last session that has closed, by SPY's hourly bars (they are there before the daily one)."""
+    import yfinance as yf
+    h = yf.Ticker("SPY").history(period="10d", interval="60m", auto_adjust=False)
+    return completed(daily_from_hourly(h)).index[-1]
+
+
+def fill_last_session(frames, day, chunk=200):
+    """In the evening Yahoo often has no daily bar yet for today: build it from the hourly bars."""
+    import yfinance as yf
+    late = [s for s, d in frames.items() if d.index[-1] < day]
+    for k in range(0, len(late), chunk):
+        part = late[k:k + chunk]
+        try:
+            df = yf.download(part, period="5d", interval="60m", auto_adjust=False, progress=False,
+                             group_by="ticker", threads=True)
+        except Exception:  # noqa: BLE001
+            continue
+        for s in part:
+            try:
+                h, d = daily_from_hourly(df[s]), frames[s]
+                add = h[(h.index > d.index[-1]) & (h.index <= day)].copy()
+                if add.empty:
+                    continue
+                both = h.index.intersection(d.index)          # hourly volume misses the auctions: scale it
+                if len(both):
+                    ratio = (d.loc[both, "volume"] / h.loc[both, "volume"]).median()
+                    if 0.5 < ratio < 3:
+                        add["volume"] *= ratio
+                frames[s] = pd.concat([d, add])
+            except Exception:  # noqa: BLE001
+                continue
+
+
 def download(symbols, days=550, chunk=200, progress=None):
     """{symbol: (live bars, closed bars)} - the live bars keep today's unfinished candle."""
     import yfinance as yf
-    out = {}
+    out, frames = {}, {}
     start = str(dt.date.today() - dt.timedelta(days=days))
     for k in range(0, len(symbols), chunk):
         part = symbols[k:k + chunk]
@@ -101,9 +147,15 @@ def download(symbols, days=550, chunk=200, progress=None):
                     d = fill_missing_days(d, s)
                 except Exception:  # noqa: BLE001
                     pass
-                out[s] = (d, completed(d))
+                frames[s] = d
         if progress:
             progress(min(k + chunk, len(symbols)))
+    try:
+        fill_last_session(frames, last_session())
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+    for s, d in frames.items():
+        out[s] = (d, completed(d))
     return out
 
 
@@ -270,6 +322,10 @@ def run_scan(name):
         data = download(symbols, progress=lambda n: JOB.update(done=n))
         if len(data) < 0.8 * len(symbols):       # Yahoo refused part of the list: keep the last good scan
             raise RuntimeError(f"ירדו נתונים רק ל-{len(data)} מתוך {len(symbols)} מניות")
+        day = last_session()
+        have = sum(b.index[-1] >= day for _, b in data.values())
+        if have < 0.9 * len(data):               # never publish yesterday's candles under today's date
+            raise RuntimeError(f"הנר של {day.date()} קיים רק ל-{have} מתוך {len(data)} מניות")
         JOB.update(phase="מחשב את השיטה", done=0, total=len(data))
         rows, compact = [], {}
         indexes = [b.index for _, b in data.values()]

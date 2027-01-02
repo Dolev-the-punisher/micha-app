@@ -3,6 +3,7 @@ on:
   schedule:
     - cron: "30 20 * * 1-5"     # 30 min after the US close in summer (EDT)
     - cron: "30 21 * * 1-5"     # 30 min after the US close in winter (EST); cloud_scan.py runs only once a day
+    - cron: "30 8 * * 2-6"      # next morning: runs only if the evening scans did not publish the last session
   workflow_dispatch:             # the app's "scan now" button
 permissions:
   contents: write

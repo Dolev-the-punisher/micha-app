@@ -526,8 +526,10 @@ const held = t => t.shares - t.sells.reduce((a, s) => a + s.shares, 0);
 function live(t, all) {
   const st = all.stocks[t.symbol], r = {...t, held: +held(t).toFixed(4)};
   if (!st) return r;
-  const idx = all.dates.map((d, i) => d > t.date ? i : -1)   // not the buy day: its high / low may be from before the purchase.filter(i => i >= 0);
-  const hi = Math.max(st.now, ...idx.map(i => st.h[i] ?? -Infinity)), lo = Math.min(st.now, ...idx.map(i => st.l[i] ?? Infinity));
+  const after = from => all.dates.map((d, i) => d > from ? i : -1).filter(i => i >= 0);   // not that day itself: its high / low may be from before
+  const moved = t.stop_history?.length ? t.stop_history[t.stop_history.length - 1].date : t.date;
+  const hi = Math.max(st.now, ...after(t.date).map(i => st.h[i] ?? -Infinity));
+  const lo = Math.min(st.now, ...after(moved > t.date ? moved : t.date).map(i => st.l[i] ?? Infinity));   // lows before the stop was raised do not count
   Object.assign(r, {now: st.now, stage_now: st.stage, size: SIZE[st.stage], column_now: `${st.bulls}/${st.bears}`, status_now: st.status,
     pnl: r.held * (st.now - t.entry), pnl_pct: (st.now / t.entry - 1) * 100, value: r.held * st.now, hi, lo,
     to_stop: (t.stop / st.now - 1) * 100, to_tp1: t.tp1 ? (t.tp1 / st.now - 1) * 100 : null, to_tp2: t.tp2 ? (t.tp2 / st.now - 1) * 100 : null,
