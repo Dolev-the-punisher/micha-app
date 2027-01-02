@@ -1,0 +1,310 @@
+//@version=6
+// Micha Stocks' "20 method" - computed live inside TradingView, on any daily chart.
+// A Pine port of micha/method20.py + micha/stages.py (the scan that micha_scan.py runs):
+// the seven items, the column, the stage, and the plan (entry / stop / targets).
+// It reads the LAST CLOSED daily candle, like the scan; the open candle is ignored until it closes.
+indicator("Micha 20 - auto", overlay = true, max_bars_back = 300, max_lines_count = 50, max_labels_count = 50)
+
+showItems = input.bool(true, "Show the seven items")
+// freeze the plan of one day: entry / stop / targets stay as they were on that day's closed candle
+freezeOn = input.bool(false, "Freeze plan on date", inline = "frz")
+freezeT = input.time(timestamp("2026-11-02"), "", inline = "frz")
+freezeSym = str.upper(str.trim(input.string("", "Only for ticker (e.g. NVDA)")))
+// the freeze holds only on its own ticker; any other stock on this chart shows today's plan
+freezeActive = freezeOn and freezeSym != "" and (freezeSym == syminfo.ticker or freezeSym == syminfo.tickerid)
+dayMs = 86400000
+
+// ---------------------------------------------------------------- series (every bar)
+atr14 = ta.atr(14)
+sma20 = ta.sma(close, 20)
+cciV = ta.cci(hlc3, 14)
+
+rng = high - low
+body = math.abs(close - open)
+upperSh = high - math.max(open, close)
+lowerSh = math.min(open, close) - low
+white = close > open
+black = close < open
+move = close[1] - close[11]                       // "after a rise / fall": 10 bars, as patterns/config.py
+rose = move > 0
+fell = move < 0
+doji = rng > 0 and body <= 0.1 * rng and math.abs(upperSh - lowerSh) <= 0.3 * rng
+downTail = body > 0 and lowerSh >= 2.0 * body and upperSh <= 0.1 * rng
+upTail = body > 0 and upperSh >= 2.0 * body and lowerSh <= 0.1 * rng
+big = body >= 0.6 * atr14
+
+hammer = downTail and fell
+invHammer = upTail and fell
+shootStar = upTail and rose
+topP = math.max(open[1], close[1])
+botP = math.min(open[1], close[1])
+bullEng = black[1] and white and big and open <= close[1] and close >= open[1] and body > body[1]
+bearEng = white[1] and black and big and open >= close[1] and close <= open[1] and body > body[1]
+piercing = big[1] and black[1] and white and open < close[1] and close[1] < close and close < open[1]
+darkCloud = big[1] and white[1] and black and open > close[1] and open[1] < close and close < close[1]
+expUp = hammer or invHammer or bullEng or piercing
+expDown = shootStar or bearEng or darkCloud
+
+// strong candles: closes in its half of the range, on more volume than the other side's last day
+lastVol(bool wantRed) =>
+    float r = na
+    for j = 1 to 10
+        if (wantRed ? close[j] < open[j] : close[j] > open[j])
+            r := volume[j]
+            break
+    r
+lastRed = lastVol(true)
+lastGreen = lastVol(false)
+avg10 = ta.sma(volume, 10)[1]
+buyVol = not na(lastRed) ? volume > lastRed : volume > avg10
+sellVol = not na(lastGreen) ? volume > lastGreen : volume > avg10
+buyC = white and rng > 0 and close - low >= 0.5 * rng and buyVol
+sellC = black and rng > 0 and high - close >= 0.5 * rng and sellVol
+
+candleV = (expUp or buyC) and not expDown and not sellC ? 1 : (expDown or sellC) and not expUp and not buyC ? -1 : 0
+trendV = close > close[20] and close > close[5] ? 1 : close < close[20] and close < close[5] ? -1 : 0
+vNow = ta.sma(volume, 5)
+falling = vNow < vNow[5]
+volV = close - close[5] < 0 ? (falling ? 1 : -1) : (falling ? -1 : 1)
+dist = (close - sma20) / atr14
+smaV = dist <= -1 ? 1 : dist >= 1 ? -1 : 0
+cciLo = ta.lowest(cciV, 5)
+cciHi = ta.highest(cciV, 5)
+cciItem = cciLo < -100 and cciV > cciV[1] ? 1 : cciHi > 100 and cciV < cciV[1] ? -1 : 0
+
+top252 = ta.highest(high, 252)
+bot252 = ta.lowest(low, 252)
+rise = ta.highestbars(high, 252) > ta.lowestbars(low, 252)
+fibAt(r) => rise ? top252 - r * (top252 - bot252) : bot252 + r * (top252 - bot252)
+f382 = fibAt(0.382)
+f500 = fibAt(0.5)
+f618 = fibAt(0.618)
+low20 = ta.lowest(low, 20)
+low60 = ta.lowest(low, 60)
+high20 = ta.highest(high, 20)
+high60 = ta.highest(high, 60)
+
+ma50 = ta.sma(close, 50)
+ma100 = ta.sma(close, 100)
+ma150 = ta.sma(close, 150)
+ma200 = ta.sma(close, 200)
+newLow = ta.lowest(low, 10) <= ta.lowest(low, 60)
+
+// ---------------------------------------------------------------- state of the last closed bar
+var int sStage = na
+var bool sPull = false
+var int sBulls = na
+var int sBears = na
+var string sStatus = ""
+var string sKind = ""
+var float sEntry = na
+var float sStop = na
+var float sTp1 = na
+var float sTp2 = na
+var float sSup = na
+var float sRR = na
+var bool sWorth = false
+var bool sTurn = false
+var array<int> sItems = array.new_int(7, 0)
+var int sBar = na
+var int sTime = na
+
+nearestBelow(array<float> xs, float ref) =>
+    float best = na
+    for x in xs
+        if not na(x) and x < ref and (na(best) or x > best)
+            best := x
+    best
+nearestAbove(array<float> xs, float ref) =>
+    float best = na
+    for x in xs
+        if not na(x) and x > ref and (na(best) or x < best)
+            best := x
+    best
+
+// live: the last closed bar. Frozen: the last bar on or before the chosen day (a short window keeps it light)
+inWindow = freezeActive ? time < freezeT + dayMs and time >= freezeT - 7 * dayMs : bar_index >= last_bar_index - 1
+if barstate.isconfirmed and inWindow and bar_index >= 260
+    a = atr14
+    c = close
+    // open gaps of the last 60 bars (micha/checklist.py open_gaps)
+    gapsAbove = array.new_float()
+    hasAbove = false
+    hasBelow = false
+    float runMinL = low
+    float runMaxH = high
+    for j = 0 to 59
+        runMinL := math.min(runMinL, low[j])
+        runMaxH := math.max(runMaxH, high[j])
+        if low[j] > high[j + 1] and runMinL > high[j + 1]
+            hasBelow := true
+        if high[j] < low[j + 1] and runMaxH < low[j + 1]
+            hasAbove := true
+            gapsAbove.push(runMaxH)
+    // unbroken swing highs / lows of the last 120 bars, k = 3 (method20.swing_levels)
+    res = array.new_float()
+    sup = array.new_float()
+    float runMaxC = close
+    float runMinC = close
+    for j = 1 to 120
+        if j >= 3
+            isHigh = high[j] >= math.max(high[j + 1], high[j + 2], high[j + 3]) and high[j] >= math.max(high[j - 1], high[j - 2], high[j - 3])
+            isLow = low[j] <= math.min(low[j + 1], low[j + 2], low[j + 3]) and low[j] <= math.min(low[j - 1], low[j - 2], low[j - 3])
+            if isHigh and high[j] > c and runMaxC <= high[j]
+                res.push(high[j])
+            if isLow and low[j] < c and runMinC >= low[j]
+                sup.push(low[j])
+        runMaxC := math.max(runMaxC, close[j])
+        runMinC := math.min(runMinC, close[j])
+    resN = nearestAbove(res, c)
+    supN = nearestBelow(sup, c + 1e-9)
+    fibs = array.from(f382, f500, f618)
+    allSup = array.copy(sup)
+    allRes = array.copy(res)
+    for f in fibs
+        if f < c
+            allSup.push(f)
+        if f > c
+            allRes.push(f)
+    supAll = nearestBelow(allSup, c + 1e-9)
+    resAll = nearestAbove(allRes, c)
+    low2 = math.min(low, low[1])
+    high2 = math.max(high, high[1])
+    lvl = not na(supAll) and low2 <= supAll + 0.5 * a ? 1 : not na(resAll) and high2 >= resAll - 0.5 * a ? -1 : 0
+    gapV = hasAbove and not hasBelow ? 1 : hasBelow and not hasAbove ? -1 : 0
+
+    items = array.from(candleV, trendV, volV, smaV, gapV, lvl, cciItem)
+    bulls = 0
+    bears = 0
+    for v in items
+        bulls += v == 1 ? 1 : 0
+        bears += v == -1 ? 1 : 0
+    // the column (method20.setup)
+    ok = bears == 0 and lvl == 1 and cciItem == 1 and bulls >= 5
+    longCol = false
+    float planStop = na
+    if lvl == 1 and not na(supN)
+        planStop := supN - 0.1 * a
+        float t1 = na
+        for x in res
+            if x > c and (na(t1) or x < t1)
+                t1 := x
+        for x in gapsAbove
+            if x > c and (na(t1) or x < t1)
+                t1 := x
+        if not na(t1) and c > planStop
+            longCol := ok and (t1 - c) / (c - planStop) >= 1
+    status = longCol ? "עמודה מלאה" : bulls >= 4 and bears == 0 ? "כמעט מלאה" : "אין עמודה"
+    // the action (method20.actions)
+    string kind = ""
+    float entry = na
+    float stopS = na
+    if longCol
+        kind := "now"
+        entry := c
+        stopS := planStop
+    else if trendV == 1 and not na(resN) and (resN - c) / c > 0 and (resN - c) / c <= 0.03 and bears <= 1
+        kind := "breakout"
+        entry := resN + 0.1 * a
+        stopS := resN - 0.1 * a
+    // the plan (method20.trade_plan): support = the highest of the swing low, the 20 / 60-day lows and the Fibonacci levels below
+    support = nearestBelow(array.from(supN, low20, low60, f382, f500, f618), c + 1e-9)
+    if kind == ""
+        kind := "wait"
+        entry := support + 0.1 * a
+        stopS := support - 0.1 * a
+    float tp1 = na
+    float tp2 = na
+    float stopP = na
+    float rr = na
+    bool worth = false
+    if kind != ""
+        above = array.copy(gapsAbove)
+        above.push(resN)
+        above.push(high20)
+        above.push(high60)
+        above.push(f382)
+        above.push(f500)
+        above.push(f618)
+        cand = array.new_float()
+        for x in above
+            if not na(x) and x > entry + 0.5 * a
+                cand.push(x)
+        cand.sort(order.ascending)
+        tg = array.new_float()
+        for x in cand
+            if tg.size() == 0 or x - tg.last() > 0.5 * a
+                tg.push(x)
+        if tg.size() > 0 and stopS < entry
+            tp1 := tg.get(0)
+            tp2 := tg.size() > 1 ? tg.get(1) : na
+            gain = tp1 / entry - 1
+            sp = math.min(math.max(gain / 2.0, 0.02), 0.05)
+            stopP := entry * (1 - sp)
+            rr := gain / sp
+            worth := rr >= 2.0 - 1e-9
+    // the stage (micha/stages.py)
+    maxLong = math.max(nz(ma50, 0), nz(ma100, 0), nz(ma150, 0), nz(ma200, 0))
+    stg = c > maxLong and ma150 > ma150[20] and ma50 > ma50[20] ? 4 : c > ma50 or c > ma150 ? 3 : newLow ? 1 : 2
+    turned = lvl == 1 and not na(supN) and low <= supN + 0.5 * a and close > open and close > close[1] and close >= low + 0.66 * rng
+
+    sStage := stg
+    sPull := stg == 4 and c < sma20
+    sBulls := bulls
+    sBears := bears
+    sStatus := status
+    sKind := kind
+    sEntry := entry
+    sStop := stopP
+    sTp1 := tp1
+    sTp2 := tp2
+    sSup := support
+    sRR := rr
+    sWorth := worth
+    sTurn := turned
+    sItems := items
+    sBar := bar_index
+    sTime := time
+
+// ---------------------------------------------------------------- drawing
+var array<line> lines = array.new_line()
+var array<label> labels = array.new_label()
+lvlLine(float y, color col, string name) =>
+    if not na(y)
+        lines.push(line.new(freezeActive ? sBar : bar_index - 40, y, bar_index + 3, y, color = col, width = 2))
+        labels.push(label.new(bar_index + 3, y, name + " " + str.tostring(y, "#.##"), style = label.style_label_left, color = color.new(col, 20), textcolor = color.white, size = size.small))
+
+var table box = table.new(position.top_right, 2, 11, bgcolor = color.new(color.black, 25))
+if barstate.islast
+    for ln in lines
+        ln.delete()
+    for lb in labels
+        lb.delete()
+    lines.clear()
+    labels.clear()
+    if sKind != ""
+        lvlLine(sEntry, color.gray, sKind == "breakout" ? "כניסה (פריצה)" : "כניסה")
+        lvlLine(sStop, color.red, "סטופ")
+        lvlLine(sTp1, color.green, "יעד 1")
+        lvlLine(sTp2, color.teal, "יעד 2")
+        lvlLine(sSup, color.blue, "תמיכה")
+    table.clear(box, 0, 0, 1, 10)
+    table.cell(box, 1, 0, "שלב " + str.tostring(sStage) + (sPull ? " (תיקון)" : ""), text_color = color.white)
+    table.cell(box, 1, 1, "עמודה " + str.tostring(sBulls) + "/" + str.tostring(sBears), text_color = color.white)
+    table.cell(box, 1, 2, sStatus, text_color = sStatus == "עמודה מלאה" ? color.lime : sStatus == "כמעט מלאה" ? color.yellow : color.gray)
+    table.cell(box, 1, 3, sKind == "now" ? "כניסה עכשיו" : sKind == "breakout" ? "קניית פריצה" : sKind == "wait" ? "מחכים לתמיכה" : "אין תכנית", text_color = color.white)
+    table.cell(box, 1, 4, na(sRR) ? "" : "יחס 1:" + str.tostring(math.floor(sRR * 10 + 1e-6) / 10, "#.0") + (sWorth ? " ✓" : " ✗"), text_color = sWorth ? color.lime : color.red)
+    if not na(sRR)
+        table.cell(box, 1, 5, "רווח " + str.tostring((sTp1 / sEntry - 1) * 100, "#.0") + "% ביעד 1", text_color = color.lime)
+        table.cell(box, 1, 6, "הפסד " + str.tostring((1 - sStop / sEntry) * 100, "#.0") + "% בסטופ", text_color = color.red)
+    if sTurn
+        table.cell(box, 1, 7, "נר הסתובבות ✓", text_color = color.lime)
+    if freezeActive
+        table.cell(box, 1, 8, na(sTime) ? "אין נתונים לתאריך" : "תכנית מוקפאת מ-" + str.format_time(sTime, "dd/MM/yy"), text_color = color.orange)
+    else if freezeOn
+        table.cell(box, 1, 8, freezeSym == "" ? "הקפאה: חסרה מניה" : "מוקפא רק ל-" + freezeSym, text_color = color.gray)
+    if showItems
+        names = array.from("נר", "טרנד", "ווליום", "ממוצע 20", "גאפים", "תמיכה", "CCI")
+        for i = 0 to 6
+            v = sItems.get(i)
+            table.cell(box, 0, 4 + i, names.get(i) + (v == 1 ? " ▲" : v == -1 ? " ▼" : " –"), text_color = v == 1 ? color.lime : v == -1 ? color.red : color.gray, text_size = size.small)
