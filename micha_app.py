@@ -16,6 +16,7 @@ import os
 import socket
 import sys
 import threading
+import time
 import traceback
 import uuid
 import warnings
@@ -250,15 +251,27 @@ def earnings_all(symbols, progress=None):
         except Exception:  # noqa: BLE001
             return sym, None
 
-    out = {}
-    if symbols:
-        one(symbols[0])     # alone first: eight threads fetching Yahoo's cookie at once get "Invalid Crumb"
-    with ThreadPoolExecutor(8) as ex:
-        for i, (sym, v) in enumerate(ex.map(one, symbols)):
-            if v:
-                out[sym] = v
-            if progress:
-                progress(i + 1)
+    out, done = {}, 0
+    for attempt in range(3):
+        if attempt:         # Yahoo refused nearly everything ("Invalid Crumb"): log in again and retry
+            time.sleep(45 * attempt)
+            try:
+                from yfinance.data import YfData
+                YfData()._crumb = YfData()._cookie = None
+            except Exception:  # noqa: BLE001
+                pass
+        todo = [s for s in symbols if s not in out]
+        if todo:
+            one(todo[0])    # alone first, so eight threads don't all fetch the cookie at once
+        with ThreadPoolExecutor(8) as ex:
+            for sym, v in ex.map(one, todo):
+                if v:
+                    out[sym] = v
+                done += 1
+                if progress:
+                    progress(min(done, len(symbols)))
+        if len(out) > len(symbols) / 2:
+            break
     try:
         cal = earnings_calendar()
     except Exception:  # noqa: BLE001
