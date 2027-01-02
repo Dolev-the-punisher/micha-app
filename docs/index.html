@@ -34,13 +34,6 @@ header h1{font-size:19px;margin:0;font-weight:800;letter-spacing:.2px;line-heigh
 header .sub{font-size:12px;color:var(--muted)}
 .pill{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap}
 .pill:empty{display:none}
-nav{position:fixed;z-index:6;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 20px));
-  display:flex;gap:4px;padding:6px;border-radius:20px;background:color-mix(in srgb,var(--card) 88%,transparent);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(16,24,40,.12)}
-nav button{flex:1;border:0;background:none;font:inherit;font-size:11.5px;padding:6px 2px;color:var(--muted);border-radius:14px;cursor:pointer;
-  display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .15s,color .15s}
-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--accent);background:var(--accent-bg);font-weight:700}
 main{max-width:900px;margin:0 auto;padding:16px 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -95,103 +88,102 @@ a{color:var(--accent)}
 .plan>div{background:var(--soft);border-radius:11px;padding:6px 2px;min-width:0}
 .plan .l{color:var(--muted);font-size:11.5px}.plan .v{font-weight:800;font-size:15px}.plan .d{font-size:11.5px;min-height:18px}
 .plan .stop{background:var(--bad-bg)}.plan .tp{background:var(--ok-bg)}
-.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}.acts .b{padding:9px 4px}
-/* chart tab */
-#tab-chart{display:flex;flex-direction:column;height:calc(100vh - 180px);height:calc(100dvh - 180px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:480px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.acts .b{padding:9px 4px}
+/* one page: the chart, and beside it the selected stock, candidates and trades */
+body{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+main{display:flex;flex-direction:column;gap:14px;padding:10px}
+aside{min-width:0}
+aside h2{margin:0}
+aside section{margin-bottom:16px}
+aside details.card summary{margin:0;font-weight:700;color:var(--text)}
+#chInfo:empty{display:none}
+.item{display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:inherit;text-align:start;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:6px}
+.item.on{border-color:var(--accent);background:var(--accent-bg)}
+.item .muted{flex:1;min-width:0;font-size:12px}
+.item b.s{direction:ltr;unicode-bidi:isolate}
+#tab-chart{display:flex;flex-direction:column;height:66vh;height:66dvh;min-height:420px}
 #tab-chart .bar{display:flex;gap:8px;align-items:center}
-#chSym{width:90px;text-transform:uppercase}
-#chMine{margin-inline-start:auto;text-align:center;text-decoration:none;padding:9px 12px;border-radius:11px;font-weight:700;line-height:1.3;
+#chSym{flex:1;min-width:0;max-width:170px;text-transform:uppercase}
+#chMine{margin-inline-start:auto;white-space:nowrap;text-decoration:none;padding:9px 12px;border-radius:11px;font-weight:700;
   background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none;flex:none}
-.chips button{direction:ltr;white-space:nowrap;padding:4px 12px;font-size:13px}.chips button.on{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
-.chips:empty,#chPlan:empty{display:none}
-#chPlan{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;padding-top:8px}
 #chBox{flex:1;min-height:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);margin-top:8px;direction:ltr}
 #chClose{display:none}
 body.full{overflow:hidden}
+body.full header{z-index:0}
 body.full #chBox{position:fixed;inset:0;z-index:20;margin:0;border:0;border-radius:0;
   padding:calc(44px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
 body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(safe-area-inset-top));left:8px}
-/* computer: the menu moves to the side and the page uses the width */
 @media (min-width:900px){
-  body{padding-bottom:24px;padding-right:112px}
-  header .in,main{max-width:1200px}
-  nav{top:50%;bottom:auto;left:auto;right:14px;transform:translateY(-50%);flex-direction:column;width:86px}
-  nav button{padding:10px 2px;font-size:12.5px}
-  #tab-chart{height:calc(100vh - 120px)}
-  #tab-set{max-width:640px;margin:0 auto}
+  header .in{max-width:none}
+  main{max-width:none;display:grid;grid-template-columns:390px minmax(0,1fr);align-items:start;padding:12px 16px}
+  aside{grid-column:1;grid-row:1}
+  #tab-chart{grid-column:2;grid-row:1;position:sticky;top:68px;height:calc(100vh - 80px)}
+  aside .grid{grid-template-columns:repeat(3,1fr)}
 }
+aside .stats{grid-template-columns:repeat(3,1fr);gap:6px}aside .stat{padding:7px 9px}aside .stat .v{font-size:17px}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
-<header><div class="in"><div class="brand"><div class="logo">DS</div><div><h1 dir="ltr">Dolev's Stocks</h1><div class="sub">שיטת ה-20 של מיכה</div></div></div><span class="pill" id="hdr"></span></div></header>
+<header><div class="in"><div class="brand"><div class="logo">DS</div><div><h1 dir="ltr">Dolev's Stocks</h1><div class="sub">שיטת ה-20 של מיכה</div></div></div><div class="row"><span class="pill" id="hdr"></span><button class="b small" id="setBtn" aria-label="הגדרות" title="הגדרות" onclick="setDlg.showModal()">⚙</button></div></div></header>
 <main>
 
-<section id="tab-scan">
-  <div class="search"><input id="oneSym" placeholder="בדיקת מניה: TFIN" dir="ltr" autocomplete="off" aria-label="בדיקת מניה"><button class="b primary" id="oneBtn">בדוק</button></div>
-  <div id="oneBody"></div>
-  <div class="card">
-    <div class="row between">
-      <div><h2>מועמדות לכניסה</h2><div class="muted" id="scanInfo">טוען...</div></div>
-      <button class="b" id="scanBtn">סרוק עכשיו</button>
-    </div>
-    <div class="prog hidden" id="runBar"><div id="runFill"></div></div>
-    <div class="muted" id="runInfo" style="margin-top:6px"></div>
-  </div>
-  <div id="scanBody"></div>
-  <div class="card" id="mkt">
-    <h2>מצב השוק</h2>
-    <div class="muted" id="mktInfo">טוען...</div>
-    <div class="mk" id="mktBody"></div>
-    <details><summary>מדד הפחד והחמדנות</summary>
-      <div class="muted" id="mktRule">מיכה: המדד מודד את מצב הרוח של השוק, ומשתמשים בו יחד עם הניתוח הטכני, לא במקומו. אם המדד בפחד אבל השוק עולה, סימן שרק מעט מניות גדולות מושכות את השוק למעלה.</div>
-      <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">מדד הפחד והחמדנות של CNN ↗</a>
-    </details>
-  </div>
-  <div class="card">
-    <div class="row">
-      <button class="b small" id="tvDl">הורד רשימה ל-TradingView</button>
-      <button class="b small" id="tvCopy">העתק רשימה</button>
-      <span class="muted" id="tvMsg"></span>
-    </div>
-  </div>
-</section>
-
-<section id="tab-chart" class="hidden">
+<section id="tab-chart">
   <div class="bar">
-    <input id="chSym" dir="ltr" autocapitalize="characters" autocomplete="off" aria-label="סימול">
+    <input id="chSym" dir="ltr" placeholder="חיפוש: TFIN" autocapitalize="characters" autocomplete="off" aria-label="חיפוש מניה">
     <button class="b" id="chGo">הצג</button>
     <button class="b" id="chFull" aria-label="מסך מלא" title="מסך מלא">⛶</button>
     <a id="chMine" target="_blank" rel="noopener" title="פתיחה ב-TradingView שלי">TradingView ↗</a>
   </div>
-  <div class="chips" id="chChips"></div>
-  <div id="chPlan"></div>
   <div id="chBox"></div>
   <button class="b small" id="chClose">סגור ✕</button>
 </section>
 
-<section id="tab-pos" class="hidden">
-  <div class="row" style="margin-bottom:10px">
-    <button class="b" id="addManual">הוספת עסקה</button>
-    <span class="muted" id="posMsg"></span>
-  </div>
-  <div class="stats" id="posStats"></div>
-  <div id="posBody"></div>
-  <div class="card">
-    <h2>מתי מדווחות</h2>
-    <div class="muted" style="margin-bottom:6px">המניות שאתה מחזיק ומניות במעקב, לפי תאריך הדוח הקרוב. באדום: דוח בתוך 7 ימים.</div>
-    <div class="row" style="margin-bottom:8px"><input id="watchSym" placeholder="AAPL" dir="ltr" style="width:110px;text-transform:uppercase"><button class="b small" onclick="follow($('watchSym').value);$('watchSym').value=''">הוסף למעקב</button></div>
-    <div id="earnBody"></div>
-  </div>
-</section>
+<aside>
+  <div id="chInfo"></div>
 
-<section id="tab-hist" class="hidden">
-  <div class="stats" id="histStats"></div>
-  <div id="histBody"></div>
-</section>
+  <section id="tab-scan">
+    <div class="row between"><div><h2>מועמדות לכניסה</h2></div><button class="b small" id="scanBtn">סרוק עכשיו</button></div>
+    <div class="muted" id="scanInfo">טוען...</div>
+    <div class="prog hidden" id="runBar"><div id="runFill"></div></div>
+    <div class="muted" id="runInfo"></div>
+    <div id="scanBody"></div>
+    <div class="row" style="margin:8px 0">
+      <button class="b small" id="tvDl">הורד רשימה ל-TradingView</button>
+      <button class="b small" id="tvCopy">העתק רשימה</button>
+      <span class="muted" id="tvMsg"></span>
+    </div>
+  </section>
 
-<section id="tab-set" class="hidden">
+  <section id="tab-pos">
+    <div class="row between"><h2>העסקאות שלי</h2><button class="b small" id="addManual">הוספת עסקה</button></div>
+    <div class="muted" id="posMsg"></div>
+    <div class="stats" id="posStats"></div>
+    <div id="posBody"></div>
+    <details class="card"><summary>במעקב ומתי מדווחות</summary>
+      <div class="row" style="margin:8px 0"><input id="watchSym" placeholder="AAPL" dir="ltr" style="width:110px;text-transform:uppercase"><button class="b small" onclick="follow($('watchSym').value);$('watchSym').value=''">הוסף למעקב</button></div>
+      <div id="earnBody"></div>
+    </details>
+  </section>
+
+  <details class="card" id="tab-hist"><summary>היסטוריה</summary>
+    <div class="stats" id="histStats"></div>
+    <div id="histBody"></div>
+  </details>
+
+  <details class="card" id="mkt"><summary>מצב השוק</summary>
+    <div class="muted" id="mktInfo">טוען...</div>
+    <div class="mk" id="mktBody"></div>
+    <div class="muted" id="mktRule">מיכה: מדד הפחד והחמדנות מודד את מצב הרוח של השוק, ומשתמשים בו יחד עם הניתוח הטכני, לא במקומו. אם המדד בפחד אבל השוק עולה, סימן שרק מעט מניות גדולות מושכות את השוק למעלה.</div>
+    <a href="https://edition.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">מדד הפחד והחמדנות של CNN ↗</a>
+  </details>
+</aside>
+</main>
+
+<dialog id="setDlg">
+  <div class="row between"><h2>הגדרות</h2><button class="b small" onclick="setDlg.close()">סגור ✕</button></div>
+
   <div class="card">
     <h2>חיבור ל-GitHub</h2>
     <p class="muted">היומן נשמר במאגר הפרטי שלך ב-GitHub, כך שמה שרושמים בטלפון מופיע גם במחשב. ממלאים פעם אחת בכל מכשיר. המפתח נשמר רק במכשיר הזה.</p>
@@ -209,16 +201,7 @@ body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(sa
   <div class="card muted">
     <b>התקנה כאפליקציה:</b> באייפון: בספארי, כפתור השיתוף ואז "הוסף למסך הבית". באנדרואיד: בכרום, שלוש הנקודות ואז "התקן אפליקציה". במחשב: בכרום או אדג', סמל ההתקנה בשורת הכתובת.
   </div>
-</section>
-</main>
-
-<nav>
-  <button class="on" data-tab="scan"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>סריקה</button>
-  <button data-tab="chart"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 16v5M17 3v6M17 19v2"/><rect x="4.5" y="6" width="5" height="10" rx="1"/><rect x="14.5" y="9" width="5" height="10" rx="1"/></svg>גרף</button>
-  <button data-tab="pos"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>עסקאות</button>
-  <button data-tab="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>היסטוריה</button>
-  <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>הגדרות</button>
-</nav>
+</dialog>
 
 <dialog id="buyDlg">
   <h2>רישום קנייה</h2>
@@ -270,15 +253,6 @@ function earn(d, when, long) {          // '20/01 · בעוד 47 ימים · ל�
 }
 const earnOf = sym => { const st = ALL && ALL.stocks[sym]; return st ? [st.e, st.et] : [null, null]; };
 const SIZE = {1: 'עד 10% מהסכום המתוכנן', 2: 'סה"כ 20%-30% מהסכום המתוכנן', 3: 'סה"כ כ-50% מהסכום המתוכנן', 4: 'משלימים ל-100% מהסכום המתוכנן'};   // rows by symbol, for the buttons
-
-// ---------- tabs
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['scan', 'chart', 'pos', 'hist', 'set'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
-  if (b.dataset.tab === 'pos' || b.dataset.tab === 'hist') renderJournal();
-  if (b.dataset.tab === 'chart') showChart();
-  window.scrollTo(0, 0);
-});
 
 // ---------- data
 let SCAN = null, ALL = null;
@@ -339,8 +313,16 @@ function candCard(r) {
     <div class="plan">${cell('', 'כניסה', r.entry, pct(r.distance))}${cell('stop', 'סטופ', r.stop, vs(r.stop))}${cell('tp', 'יעד 1', r.tp1, vs(r.tp1))}${cell('tp', 'יעד 2', r.tp2, vs(r.tp2))}</div>
     <div class="muted">דוח: ${earn(r.earnings || r.e, r.earnings_time || r.et, true)}</div>
     <div class="muted">${r.size || ''}</div>
-    <div class="acts"><button class="b" onclick="openChart('${r.symbol}', '${r.exchange || ''}')">גרף</button><button class="b primary" onclick="openBuy('${r.symbol}')">קניתי</button><button class="b" onclick="follow('${r.symbol}')">מעקב</button></div></div>`;
+    <div class="acts"><button class="b primary" onclick="openBuy('${r.symbol}')">קניתי</button><button class="b" onclick="follow('${r.symbol}')">מעקב</button></div></div>`;
 }
+function item(sym, ex, stage, text, right) {
+  return `<button class="item" data-sym="${cleanSym(sym)}" onclick="openChart('${cleanSym(sym)}', '${ex || ''}')"><b class="s">${cleanSym(sym)}</b>${stageChip(stage, SIZE[stage])}<span class="muted">${text}</span>${right}</button>`;
+}
+function candRow(r) {
+  R[r.symbol] = r;
+  return item(r.symbol, r.exchange, r.stage, `כניסה <span class="n">${f2(r.entry)}</span>`, `<span class="n">${f2(r.now)}</span>`);
+}
+const markSelected = () => document.querySelectorAll('.item').forEach(x => x.classList.toggle('on', x.dataset.sym === CH.sym));
 function renderScan(s) {
   SCAN = s;
   if (!s || !s.good) { $('scanBody').innerHTML = '<div class="card empty">עוד אין סריקה</div>'; $('scanInfo').textContent = ''; return; }
@@ -350,11 +332,13 @@ function renderScan(s) {
   let html = '';
   for (const [, title, test] of SECTIONS) {
     const rows = s.good.filter(test);
-    html += `<h3>${title} (${rows.length})</h3>` + (rows.length ? `<div class="cards">${rows.map(candCard).join('')}</div>` : '<div class="muted">אין כרגע</div>');
+    html += `<h3>${title} (${rows.length})</h3>` + (rows.length ? rows.map(candRow).join('') : '<div class="muted">אין כרגע</div>');
   }
   html += `<details class="card"><summary>נפסלו (${s.out.length}) ולמה</summary>${s.out.map(r =>
     `<div class="out">${symLink(r.symbol)} ${stageChip(r.stage)} <span class="muted">${r.bulls}/${r.bears}</span> · ${esc(r.reason)}</div>`).join('')}</details>`;
   $('scanBody').innerHTML = html;
+  if (!localStorage.chartSym && s.good[0]) CH = {sym: s.good[0].symbol, ex: s.good[0].exchange || ''};
+  showChart();
 }
 // Scan progress: GitHub only reports which step is running, so inside the scan step the bar
 // moves by time, against how long the last successful scans took.
@@ -455,15 +439,19 @@ $('tvCopy').onclick = async () => {
 };
 
 // ---------- chart inside the app: TradingView's free widget, with its drawing toolbar
+let CH_TOUCHED = false;          // set once the chart was used: its frame took the focus
+addEventListener('blur', () => { if ($('chBox').contains(document.activeElement)) CH_TOUCHED = true; });
 let CH = {sym: localStorage.chartSym || 'SPY', ex: localStorage.chartEx || ''}, CH_SHOWN = '';
 function showChart() {
   const {sym, ex} = CH, dark = matchMedia('(prefers-color-scheme: dark)').matches;
   $('chSym').value = sym;
   $('chMine').href = chart(sym, ex);
-  chartExtras();
+  markSelected();
+  showPanel();
   const key = [sym, ex, dark].join();
   if (key === CH_SHOWN) return;                      // keep the drawings when coming back to the tab
   CH_SHOWN = key;
+  CH_TOUCHED = false;
   const box = document.createElement('div'), s = document.createElement('script');
   box.className = 'tradingview-widget-container'; box.style.cssText = 'height:100%;width:100%';
   box.innerHTML = '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
@@ -476,42 +464,30 @@ function showChart() {
   box.appendChild(s);
   $('chBox').replaceChildren(box);
 }
-async function chartExtras() {          // one tap to the candidates and holdings, and the plan of the shown stock
-  const list = new Map((SCAN?.good || []).map(r => [r.symbol, r.exchange || '']));
-  [...(J?.trades || []).filter(t => t.status === 'open').map(t => t.symbol), ...(J?.watch || [])].forEach(x => list.has(x) || list.set(x, ''));
-  $('chChips').innerHTML = [...list].map(([x, e]) => `<button class="b${x === CH.sym ? ' on' : ''}" onclick="openChart('${cleanSym(x)}', '${e}')">${cleanSym(x)}</button>`).join('');
+async function showPanel() {          // what we know about the stock on the chart: my trade, or the scan's plan
   const sym = CH.sym, all = await loadAll();
   if (sym !== CH.sym) return;
-  const held = (J?.trades || []).find(t => t.status === 'open' && t.symbol === sym);
-  const r = held || (SCAN?.good || []).find(x => x.symbol === sym) || all.stocks[sym];
-  const item = (l, v, cls = '') => v ? `<span class="${cls}">${l} <b class="n">${f2(v)}</b></span>` : '';
-  $('chPlan').innerHTML = r ? item(held ? 'קנייה' : 'כניסה', r.entry) + item('סטופ', r.stop, 'neg') + item('יעד 1', r.tp1, 'pos') + item('יעד 2', r.tp2, 'pos') : '';
+  const mine = Object.values(POS).filter(t => t.symbol === sym);
+  if (mine.length) return void ($('chInfo').innerHTML = mine.map(posCard).join(''));
+  const st = all.stocks[sym], cand = SCAN?.good && [...SCAN.good, ...SCAN.out].find(r => r.symbol === sym);
+  if (!st) return void ($('chInfo').innerHTML = all.dates.length ? `<div class="msg warning">${esc(sym)} לא בסריקה (רק מניות בארה"ב מעל מיליארד דולר).</div>` : '');
+  const r = {...st, size: SIZE[st.stage], ...(cand || {}), symbol: sym};
+  const reason = cand ? cand.reason : r.status === 'אין עמודה' && r.kind !== 'breakout' ? 'אין עמודה - לא מלאה ולא כמעט מלאה' : null;
+  $('chInfo').innerHTML = `<div class="msg ${reason ? 'warning' : 'success'}">${r.status} (${r.bulls}/${r.bears})${reason ? ' · ' + esc(reason) : cand ? ' · עוברת את הצ\'קליסט' : ''}</div>` +
+    (r.entry != null ? candCard(r) : `<div class="card">${symLink(sym)} ${stageChip(r.stage, r.size)} · אין כרגע רמות ברורות לכניסה. מחכים.</div>`);
 }
 function openChart(sym, ex) {
   sym = cleanSym(sym);
   if (!sym) return;
   CH = {sym, ex: ex || ''};
   localStorage.chartSym = sym; localStorage.chartEx = CH.ex;
-  document.querySelector('nav button[data-tab=chart]').click();
+  showChart();
+  if (innerWidth < 900) scrollTo({top: 0, behavior: 'smooth'});
 }
-$('chGo').onclick = () => openChart($('chSym').value, cleanSym($('chSym').value) === CH.sym ? CH.ex : '');
+$('chGo').onclick = () => { openChart($('chSym').value, cleanSym($('chSym').value) === CH.sym ? CH.ex : ''); $('chSym').blur(); };
 $('chSym').addEventListener('keydown', e => e.key === 'Enter' && $('chGo').click());
 $('chFull').onclick = () => document.body.classList.add('full');
 $('chClose').onclick = () => document.body.classList.remove('full');
-
-// ---------- one stock
-$('oneBtn').onclick = async () => {
-  const sym = $('oneSym').value.trim().toUpperCase().replace('.', '-');
-  if (!sym) return;
-  const all = await loadAll(), st = all.stocks[sym];
-  const cand = SCAN && [...SCAN.good, ...SCAN.out].find(r => r.symbol === sym);
-  if (!st) return ($('oneBody').innerHTML = `<div class="msg warning">${esc(sym)} לא בסריקה (רק מניות בארה"ב מעל מיליארד דולר).</div>`);
-  const r = {...st, size: SIZE[st.stage], ...(cand || {}), symbol: sym};
-  const reason = cand ? cand.reason : r.status === 'אין עמודה' && r.kind !== 'breakout' ? 'אין עמודה - לא מלאה ולא כמעט מלאה' : null;
-  $('oneBody').innerHTML = `<div class="msg ${reason ? 'warning' : 'success'}" style="margin-top:10px">${r.status} (${r.bulls}/${r.bears})${reason ? ' · ' + esc(reason) : cand ? ' · עוברת את הצ\'קליסט' : ''}</div>` +
-    (r.entry != null ? candCard(r) : `<p>${symLink(sym)} ${stageChip(r.stage, r.size)} · אין כרגע רמות ברורות לכניסה. מחכים.</p>`);
-};
-$('oneSym').addEventListener('keydown', e => e.key === 'Enter' && $('oneBtn').click());
 
 // ---------- buy
 let BUY = null;
@@ -555,7 +531,7 @@ $('bSave').onclick = async () => {
     sells: [], status: 'open', stop_history: []};
   if (!t.symbol || !t.entry || !t.shares || !t.stop) return alert('חסרים: מניה, מחיר, מספר מניות וסטופ');
   $('bSave').disabled = true;
-  try { await change(j => j.trades.push(t), `buy ${t.symbol}`); buyDlg.close(); document.querySelector('nav button[data-tab=pos]').click(); }
+  try { await change(j => j.trades.push(t), `buy ${t.symbol}`); buyDlg.close(); openChart(t.symbol, ''); }
   catch (e) { alert('השמירה נכשלה: ' + e.message); }
   $('bSave').disabled = false;
 };
@@ -601,9 +577,12 @@ async function renderJournal(have) {
     ['רווח פתוח', usd(open.filter(t => !t.pct).reduce((a, t) => a + (t.pnl || 0), 0))], ['רווח ממומש', usd(realized)]);
   $('posStats').innerHTML = stats
     .map(([l, v]) => `<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
-  $('posBody').innerHTML = open.length ? open.map(posCard).join('') : '<div class="card empty">אין עסקאות פתוחות. כשאתה קונה, לוחצים על "קניתי" ליד המניה בסריקה.</div>';
+  $('posBody').innerHTML = open.length ? open.map(t => item(t.symbol, '', t.stage_now,
+      (t.advice || []).some(([k]) => k === 'danger') ? '<span class="neg">סטופ</span>' : (t.advice || []).some(([k]) => k === 'success') ? '<span class="pos">יעד</span>' : '', pct(t.pnl_pct))).join('') : '<div class="card empty">אין עסקאות פתוחות. כשאתה קונה, לוחצים על "קניתי" ליד המניה בסריקה.</div>';
   renderEarnings(open, all);
   renderHistory();
+  markSelected();
+  showPanel();
 }
 function renderEarnings(open, all) {
   const watch = J.watch || [];
@@ -703,6 +682,7 @@ $('cSave').onclick = async () => {
     const {owner} = cfg();
     await gh(`/repos/${owner}/${APP_REPO}/actions/workflows/${WORKFLOW}`);
     $('cMsg').textContent = `מחובר. ביומן ${J.trades.length} עסקאות.`;
+    renderJournal(true); runStatus();
   } catch (e) { $('cMsg').textContent = 'לא מחובר: ' + e.message; }
 };
 
@@ -766,7 +746,7 @@ let PAGE = null;
 const pageText = () => fetch('./?v=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).catch(() => null);
 pageText().then(t => PAGE = t);
 async function checkVersion() {
-  if (!PAGE || document.querySelector('dialog[open]') || TICK || !$('tab-chart').classList.contains('hidden')) return;   // never in the middle of something (a reload erases drawings)
+  if (!PAGE || document.querySelector('dialog[open]') || TICK || CH_TOUCHED) return;   // never in the middle of something (a reload erases drawings)
   const t = await pageText();
   if (t && t !== PAGE) location.reload();
 }
@@ -774,7 +754,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(checkVersion, 5 * 60000);
 
 // ---------- start
-async function init() { renderMarket(); renderScan(await getJSON('data/scan_latest.json').catch(() => null)); ALL = null; runStatus(); }
+async function init() { renderMarket(); ALL = null; renderScan(await getJSON('data/scan_latest.json').catch(() => null)); showChart(); renderJournal(); runStatus(); }
 init();
 if ('serviceWorker' in navigator) {
   const had = !!navigator.serviceWorker.controller;      // a new version took over: show it right away
