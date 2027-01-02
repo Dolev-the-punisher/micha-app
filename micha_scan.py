@@ -78,9 +78,10 @@ def us_stocks(min_cap: float = 1e9) -> list:
         rows += r.json()["data"]["table"]["rows"]
     df = pd.DataFrame(rows)
     df["cap"] = pd.to_numeric(df["marketCap"].astype(str).str.replace(",", ""), errors="coerce")
-    common = ~df["name"].str.contains(r"Warrant|Preferred|Depositary|\bUnits?\b|\bRights?\b|Notes|\bBonds?\b|Debentures|ETF|Fund",
-                                       case=False, regex=True)
-    ok = df[common & (df["cap"] >= min_cap) & ~df["symbol"].str.contains(r"[\^/ ]", regex=True)]
+    common = ~df["name"].str.contains(r"Warrant|Preferred(?! Bank)|Depositary|\bUnits?\b|\bRights?\b|Notes|\bBonds?\b|Debentures|\bETFs?\b|\bFunds?\b",
+                                       case=False, regex=True)   # whole words: "ETF" is also inside "Netflix"
+    df["symbol"] = df["symbol"].str.strip().str.replace("/", "-", regex=False)   # share classes: BRK/B is BRK-B
+    ok = df[common & (df["cap"] >= min_cap) & ~df["symbol"].str.contains(r"[\^ ]", regex=True)]
     return sorted(set(ok["symbol"].str.strip().str.replace(".", "-", regex=False)))
 
 

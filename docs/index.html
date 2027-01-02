@@ -87,6 +87,15 @@ a{color:var(--accent)}
 .mk .l{color:var(--muted);font-size:12px}.mk .v{font-size:19px;font-weight:800}
 .prog{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin-top:12px}
 .prog>div{height:100%;width:3%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1s linear}
+#chBox{height:calc(100vh - 320px);height:calc(100dvh - 320px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:380px;
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card);margin:10px 0 6px;direction:ltr}
+#chMine{display:block;text-align:center;text-decoration:none;margin-top:8px;padding:8px;border-radius:11px;font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--on-accent)}
+#chClose{display:none}
+body.full{overflow:hidden}
+body.full #chBox{position:fixed;inset:0;z-index:20;height:auto;margin:0;border:0;border-radius:0;
+  padding:calc(44px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom)}
+body.full #chClose{display:block;position:fixed;z-index:21;top:calc(6px + env(safe-area-inset-top));left:8px}
 .hidden{display:none!important}
 </style>
 </head>
@@ -120,6 +129,18 @@ a{color:var(--accent)}
     <div class="row"><input id="oneSym" placeholder="TFIN" dir="ltr" style="width:130px;text-transform:uppercase"><button class="b" id="oneBtn">בדוק</button></div>
     <div id="oneBody"></div>
   </div>
+</section>
+
+<section id="tab-chart" class="hidden">
+  <div class="row">
+    <input id="chSym" dir="ltr" autocapitalize="characters" autocomplete="off" style="width:110px;text-transform:uppercase" aria-label="סימול">
+    <button class="b" id="chGo">הצג</button>
+    <button class="b" id="chFull">מסך מלא</button>
+    </div>
+  <a id="chMine" target="_blank" rel="noopener">פתח ב-TradingView שלי ↗</a>
+  <div id="chBox"></div>
+  <button class="b small" id="chClose">סגור ✕</button>
+  <div class="muted">כלי הציור בסרגל שבצד הגרף. ציורים שעושים כאן לא נשמרים בחשבון TradingView. כדי לשמור, מציירים ב-TradingView שלך.</div>
 </section>
 
 <section id="tab-pos" class="hidden">
@@ -165,6 +186,7 @@ a{color:var(--accent)}
 
 <nav>
   <button class="on" data-tab="scan"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>סריקה</button>
+  <button data-tab="chart"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 16v5M17 3v6M17 19v2"/><rect x="4.5" y="6" width="5" height="10" rx="1"/><rect x="14.5" y="9" width="5" height="10" rx="1"/></svg>גרף</button>
   <button data-tab="pos"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>העסקאות שלי</button>
   <button data-tab="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>היסטוריה</button>
   <button data-tab="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>הגדרות</button>
@@ -205,17 +227,18 @@ const cfg = () => ({owner: localStorage.owner || '', token: localStorage.token |
 const f2 = x => x == null ? '-' : Number(x).toFixed(2);
 const pct = x => x == null ? '-' : `<span class="n ${x >= 0 ? 'pos' : 'neg'}">${x > 0 ? '+' : ''}${Number(x).toFixed(1)}%</span>`;
 const usd = (x, plain) => x == null ? '-' : `<span class="n ${plain ? '' : x >= 0 ? 'pos' : 'neg'}">${x < 0 ? '-' : ''}$${Math.abs(x).toLocaleString('en-US', {maximumFractionDigits: 0})}</span>`;
+const cleanSym = s => String(s || '').toUpperCase().replace('.', '-').replace(/[^A-Z0-9-]/g, '');
 const today = () => new Date().toLocaleDateString('en-CA');
 const stageChip = (s, size) => s ? `<span class="chip s${s}" title="${size || ''}">שלב ${s}</span>` : '';
 const chart = (sym, ex) => `https://www.tradingview.com/chart/W3PYmdr4/?symbol=${encodeURIComponent((ex ? ex + ':' : '') + sym.replace('-', '.'))}`;
-const symLink = (sym, ex) => `<span class="sym"><a href="${chart(sym, ex)}" target="_blank" rel="noopener">${sym}</a></span>`;
+const symLink = (sym, ex) => `<span class="sym"><a href="${chart(sym, ex)}" onclick="openChart('${sym}', '${ex || ''}'); return false">${sym}</a></span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const R = {};
 const daysTo = d => Math.round((new Date(d) - new Date(today())) / 864e5);
 function earn(d, when, long) {          // '20/01 · בעוד 47 ימים · לפני הפתיחה'
   if (!d) return '<span class="muted">לא ידוע</span>';
-  const n = daysTo(d), [y, m, dd] = d.split('-'), cls = n <= 7 ? 'neg' : '';
-  return `<span class="n ${cls}">${dd}/${m}</span> <span class="${cls}${long ? '' : ' l2'}">${n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'}</span>${long && when ? ' · ' + when : ''}`;
+  const n = daysTo(d), [y, m, dd] = d.split('-'), cls = n >= 0 && n <= 7 ? 'neg' : '';
+  return `<span class="n ${cls}">${dd}/${m}</span> <span class="${cls}${long ? '' : ' l2'}">${n < 0 ? 'כבר פורסם' : n === 0 ? 'היום' : n === 1 ? 'מחר' : 'בעוד ' + n + ' ימים'}</span>${long && when ? ' · ' + when : ''}`;
 }
 const earnOf = sym => { const st = ALL && ALL.stocks[sym]; return st ? [st.e, st.et] : [null, null]; };
 const SIZE = {1: 'עד 10% מהסכום המתוכנן', 2: 'סה"כ 20%-30% מהסכום המתוכנן', 3: 'סה"כ כ-50% מהסכום המתוכנן', 4: 'משלימים ל-100% מהסכום המתוכנן'};   // rows by symbol, for the buttons
@@ -223,15 +246,20 @@ const SIZE = {1: 'עד 10% מהסכום המתוכנן', 2: 'סה"כ 20%-30% מ�
 // ---------- tabs
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['scan', 'pos', 'hist', 'set'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
+  ['scan', 'chart', 'pos', 'hist', 'set'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
   if (b.dataset.tab === 'pos' || b.dataset.tab === 'hist') renderJournal();
+  if (b.dataset.tab === 'chart') showChart();
   window.scrollTo(0, 0);
 });
 
 // ---------- data
 let SCAN = null, ALL = null;
 const getJSON = async p => (await fetch(p + '?t=' + Date.now(), {cache: 'no-store'})).json();
-async function loadAll() { if (!ALL) ALL = await getJSON('data/all_latest.json').catch(() => ({stocks: {}, dates: []})); return ALL; }
+async function loadAll() {
+  if (ALL) return ALL;
+  try { ALL = await getJSON('data/all_latest.json'); } catch (e) { return {stocks: {}, dates: []}; }   // try again next time
+  return ALL;
+}
 
 // ---------- GitHub
 async function gh(path, opts = {}) {
@@ -385,7 +413,7 @@ function tvText() {
   return parts.join(',');
 }
 $('tvDl').onclick = async () => {
-  const t = tvText(); if (!t) return;
+  const t = tvText(); if (!t) return void ($('tvMsg').textContent = 'אין כרגע מניות ברשימה');
   const name = `tradingview_${(SCAN.made || today()).slice(0, 10)}.txt`, file = new File([t], name, {type: 'text/plain'});
   if (navigator.canShare && navigator.canShare({files: [file]}) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
     try { await navigator.share({files: [file]}); return; } catch (e) { /* fall back to download */ }
@@ -394,7 +422,43 @@ $('tvDl').onclick = async () => {
   document.body.appendChild(a); a.click(); a.remove();
   $('tvMsg').textContent = 'הקובץ ירד';
 };
-$('tvCopy').onclick = async () => { const t = tvText(); if (!t) return; await navigator.clipboard.writeText(t); $('tvMsg').textContent = 'הועתק'; };
+$('tvCopy').onclick = async () => {
+  const t = tvText(); if (!t) return void ($('tvMsg').textContent = 'אין כרגע מניות ברשימה');
+  try { await navigator.clipboard.writeText(t); $('tvMsg').textContent = 'הועתק'; } catch (e) { $('tvMsg').textContent = 'ההעתקה נחסמה, אפשר להוריד את הקובץ'; }
+};
+
+// ---------- chart inside the app: TradingView's free widget, with its drawing toolbar
+let CH = {sym: localStorage.chartSym || 'SPY', ex: localStorage.chartEx || ''}, CH_SHOWN = '';
+function showChart() {
+  const {sym, ex} = CH, dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  $('chSym').value = sym;
+  $('chMine').href = chart(sym, ex);
+  const key = [sym, ex, dark].join();
+  if (key === CH_SHOWN) return;                      // keep the drawings when coming back to the tab
+  CH_SHOWN = key;
+  const box = document.createElement('div'), s = document.createElement('script');
+  box.className = 'tradingview-widget-container'; box.style.cssText = 'height:100%;width:100%';
+  box.innerHTML = '<div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>';
+  s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async = true;
+  s.onerror = () => { CH_SHOWN = ''; $('chBox').innerHTML = '<div class="empty" dir="rtl">הגרף לא נטען. בודקים את החיבור לאינטרנט ולוחצים "הצג".</div>'; };
+  s.textContent = JSON.stringify({autosize: true, symbol: (ex ? ex + ':' : '') + sym.replace('-', '.'), interval: 'D',
+    timezone: 'Asia/Jerusalem', theme: dark ? 'dark' : 'light', style: '1', locale: 'he_IL',
+    hide_side_toolbar: false, hide_top_toolbar: false, withdateranges: true, allow_symbol_change: false, save_image: true,
+    studies: ['STD;SMA', 'STD;CCI'], support_host: 'https://www.tradingview.com'});
+  box.appendChild(s);
+  $('chBox').replaceChildren(box);
+}
+function openChart(sym, ex) {
+  sym = cleanSym(sym);
+  if (!sym) return;
+  CH = {sym, ex: ex || ''};
+  localStorage.chartSym = sym; localStorage.chartEx = CH.ex;
+  document.querySelector('nav button[data-tab=chart]').click();
+}
+$('chGo').onclick = () => openChart($('chSym').value, cleanSym($('chSym').value) === CH.sym ? CH.ex : '');
+$('chSym').addEventListener('keydown', e => e.key === 'Enter' && $('chGo').click());
+$('chFull').onclick = () => document.body.classList.add('full');
+$('chClose').onclick = () => document.body.classList.remove('full');
 
 // ---------- one stock
 $('oneBtn').onclick = async () => {
@@ -421,8 +485,12 @@ async function openBuy(sym) {
 }
 $('addManual').onclick = () => openBuy(null);
 $('bSym').addEventListener('change', async () => {        // a typed symbol takes its plan from the last scan
-  const s = $('bSym').value.trim().toUpperCase().replace('.', '-'), st = (await loadAll()).stocks[s];
-  if (st && !BUY.symbol) { BUY = {...st, size: SIZE[st.stage], symbol: s}; $('bStop').value = st.stop ?? ''; $('bTp1').value = st.tp1 ?? ''; $('bTp2').value = st.tp2 ?? ''; checkBuy(); }
+  const s = cleanSym($('bSym').value), st = (await loadAll()).stocks[s], had = BUY.symbol;
+  if (s === had) return;
+  BUY = st ? {...st, size: SIZE[st.stage], symbol: s} : {};
+  if (had) $('bPrice').value = st?.entry ?? '';        // the numbers on screen belong to the previous stock
+  if (st || had) { $('bStop').value = st?.stop ?? ''; $('bTp1').value = st?.tp1 ?? ''; $('bTp2').value = st?.tp2 ?? ''; }
+  checkBuy();
 });
 function checkBuy() {
   const p = +$('bPrice').value, st = +$('bStop').value, t1 = +$('bTp1').value;
@@ -435,14 +503,14 @@ function checkBuy() {
     it.push([!!BUY.turn, BUY.turn ? 'יש נר הסתובבות' : 'אין נר הסתובבות']);
     it.push([true, `שלב ${BUY.stage}: ${BUY.size}`]);
     const ed = BUY.earnings || BUY.e;
-    if (ed) { const d = daysTo(ed); it.push([d > 7, `דוח בעוד ${d} ימים (${ed.split('-').reverse().slice(0, 2).join('/')})`]); }
+    if (ed && daysTo(ed) >= 0) { const d = daysTo(ed); it.push([d > 7, `דוח בעוד ${d} ימים (${ed.split('-').reverse().slice(0, 2).join('/')})`]); }
   }
   it.push([null, 'עכשיו ב-Blink: פקודת סטופ, ופקודת מכירה של חצי מהכמות ביעד 1']);
   $('bCheck').innerHTML = it.map(([ok, t]) => `<li>${ok === null ? '➜' : ok ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'} ${t}</li>`).join('');
 }
 ['bPrice', 'bAmount', 'bShares', 'bStop', 'bTp1'].forEach(id => $(id).addEventListener('input', checkBuy));
 $('bSave').onclick = async () => {
-  const t = {id: Math.random().toString(36).slice(2, 10), symbol: $('bSym').value.trim().toUpperCase().replace('.', '-'), date: $('bDate').value,
+  const t = {id: Math.random().toString(36).slice(2, 10), symbol: cleanSym($('bSym').value), date: $('bDate').value,
     entry: +$('bPrice').value, shares: +$('bShares').value, stop: +$('bStop').value, tp1: +$('bTp1').value || null, tp2: +$('bTp2').value || null,
     note: $('bNote').value, stage: BUY.stage ?? null, column: BUY.bulls != null ? `${BUY.bulls}/${BUY.bears}` : null, plan_entry: BUY.entry ?? null,
     sells: [], status: 'open', stop_history: []};
@@ -458,7 +526,7 @@ const held = t => t.shares - t.sells.reduce((a, s) => a + s.shares, 0);
 function live(t, all) {
   const st = all.stocks[t.symbol], r = {...t, held: +held(t).toFixed(4)};
   if (!st) return r;
-  const idx = all.dates.map((d, i) => d >= t.date ? i : -1).filter(i => i >= 0);
+  const idx = all.dates.map((d, i) => d > t.date ? i : -1)   // not the buy day: its high / low may be from before the purchase.filter(i => i >= 0);
   const hi = Math.max(st.now, ...idx.map(i => st.h[i] ?? -Infinity)), lo = Math.min(st.now, ...idx.map(i => st.l[i] ?? Infinity));
   Object.assign(r, {now: st.now, stage_now: st.stage, size: SIZE[st.stage], column_now: `${st.bulls}/${st.bears}`, status_now: st.status,
     pnl: r.held * (st.now - t.entry), pnl_pct: (st.now / t.entry - 1) * 100, value: r.held * st.now, hi, lo,
@@ -471,7 +539,7 @@ function live(t, all) {
   if (r.tp2_hit) m.push(['success', 'הגיעה ליעד 2. יוצאים מהשאר, או סטופ נגרר של 2%-4%.']);
   else if (r.tp1_hit && !t.sells.length) m.push(['success', 'הגיעה ליעד 1. מוכרים חצי ומזיזים את הסטופ למחיר הכניסה.']);
   else if (r.tp1_hit && t.stop < t.entry) m.push(['warning', 'אחרי יעד 1 הסטופ צריך לעמוד על מחיר הכניסה.']);
-  if (st.e && daysTo(st.e) <= 7) m.push(['warning', `דוח ${daysTo(st.e) <= 1 ? (daysTo(st.e) ? 'מחר' : 'היום') : 'בעוד ' + daysTo(st.e) + ' ימים'}${st.et ? ' (' + st.et + ')' : ''}. המחיר יכול לקפוץ חזק לשני הכיוונים. לפי הצ'קליסט שלנו לא מוסיפים לפני דוח.`]);
+  if (st.e && daysTo(st.e) >= 0 && daysTo(st.e) <= 7) m.push(['warning', `דוח ${daysTo(st.e) <= 1 ? (daysTo(st.e) ? 'מחר' : 'היום') : 'בעוד ' + daysTo(st.e) + ' ימים'}${st.et ? ' (' + st.et + ')' : ''}. המחיר יכול לקפוץ חזק לשני הכיוונים. לפי הצ'קליסט שלנו לא מוסיפים לפני דוח.`]);
   m.push(['info', `שלב ${st.stage} עכשיו: ${SIZE[st.stage]}.`]);
   r.advice = m;
   return r;
@@ -508,14 +576,15 @@ function renderEarnings(open, all) {
     : '<div class="muted">עוד אין מניות. מוסיפים כאן, או בכפתור "מעקב" ליד מניה בסריקה.</div>';
 }
 async function follow(sym) {
-  sym = String(sym || '').trim().toUpperCase().replace('.', '-');
+  sym = cleanSym(sym);
   if (!sym) return;
   try {
     await change(j => { j.watch = j.watch || []; if (!j.watch.includes(sym)) j.watch.push(sym); }, `watch ${sym}`);
     $('tvMsg').textContent = sym + ' נוסף למעקב';
   } catch (e) { alert('לא נשמר: ' + e.message); }
 }
-async function unfollow(sym) { await change(j => { j.watch = (j.watch || []).filter(x => x !== sym); }, `unwatch ${sym}`); }
+const trySave = (fn, msg) => change(fn, msg).catch(e => alert('לא נשמר: ' + e.message));
+async function unfollow(sym) { await trySave(j => { j.watch = (j.watch || []).filter(x => x !== sym); }, `unwatch ${sym}`); }
 function posCard(t) {
   const cell = (l, v, d) => `<div><div class="l">${l}</div><span class="n">${f2(v)}</span> ${d != null ? pct(d) : ''}</div>`;
   return `<div class="card">
@@ -557,13 +626,13 @@ $('sSave').onclick = async () => {
 async function setStop(id, v) {
   const t = POS[id];
   if (v < t.stop && !confirm('לפי הכללים לא מורידים סטופ. זה תיקון של טעות?')) return;
-  await change(j => { const x = j.trades.find(y => y.id === id); x.stop_history.push({date: today(), from: x.stop, to: v}); x.stop = v; }, `stop ${t.symbol}`);
+  await trySave(j => { const x = j.trades.find(y => y.id === id); (x.stop_history ||= []).push({date: today(), from: x.stop, to: v}); x.stop = v; }, `stop ${t.symbol}`);
 }
 function askStop(id) { const v = prompt('סטופ חדש:', POS[id].stop); if (v && +v) setStop(id, +v); }
 async function delTrade(id) {
   const t = J.trades.find(x => x.id === id);
   if (!confirm(`למחוק את העסקה ב-${t.symbol}?`)) return;
-  await change(j => { j.trades = j.trades.filter(x => x.id !== id); }, `delete ${t.symbol}`);
+  await trySave(j => { j.trades = j.trades.filter(x => x.id !== id); }, `delete ${t.symbol}`);
 }
 
 // ---------- history
@@ -656,7 +725,7 @@ let PAGE = null;
 const pageText = () => fetch('./?v=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).catch(() => null);
 pageText().then(t => PAGE = t);
 async function checkVersion() {
-  if (!PAGE || document.querySelector('dialog[open]') || TICK) return;   // never in the middle of something
+  if (!PAGE || document.querySelector('dialog[open]') || TICK || !$('tab-chart').classList.contains('hidden')) return;   // never in the middle of something (a reload erases drawings)
   const t = await pageText();
   if (t && t !== PAGE) location.reload();
 }

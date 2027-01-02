@@ -13,8 +13,12 @@ import micha_app
 if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
     ny = dt.datetime.now(ZoneInfo("America/New_York"))
     done = json.load(open("docs/data/scan_latest.json", encoding="utf-8")).get("candle_date") if os.path.exists("docs/data/scan_latest.json") else ""
-    if ny.hour < 16 or done == ny.date().isoformat():
-        print("skip: market still open or today's scan is done")
+    # the last session that has closed: GitHub can start a scheduled run hours late, even after midnight
+    last = ny.date() if ny.hour >= 16 else ny.date() - dt.timedelta(days=1)
+    while last.weekday() >= 5:
+        last -= dt.timedelta(days=1)
+    if (done or "") >= last.isoformat():
+        print("skip: the last closed session is already scanned")
         sys.exit(0)
 
 

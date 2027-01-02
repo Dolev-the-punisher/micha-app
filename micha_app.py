@@ -136,7 +136,7 @@ def judge(row):
     if not row["worth"]:
         return "יעד 1 קרוב מדי (פחות מ-1:2)"
     now, entry, stop, tp1 = row["now"], row["entry"], row["stop"], row["tp1"]
-    if now <= stop:
+    if now <= stop and row["kind"] != "breakout":      # a buy-stop waits below: its stop can be above today's price
         return "המחיר כבר מתחת לסטופ"
     if now >= entry + 0.5 * (tp1 - entry):
         return "ברחה - עברה חצי מהדרך ליעד 1"
@@ -268,9 +268,13 @@ def run_scan(name):
         symbols = list(dict.fromkeys(universe(name)))
         JOB.update(phase="מוריד נתונים", total=len(symbols))
         data = download(symbols, progress=lambda n: JOB.update(done=n))
+        if len(data) < 0.8 * len(symbols):       # Yahoo refused part of the list: keep the last good scan
+            raise RuntimeError(f"ירדו נתונים רק ל-{len(data)} מתוך {len(symbols)} מניות")
         JOB.update(phase="מחשב את השיטה", done=0, total=len(data))
         rows, compact = [], {}
-        dates = max((b.index for _, b in data.values()), key=len, default=pd.DatetimeIndex([]))[-20:]
+        indexes = [b.index for _, b in data.values()]
+        last = max((i[-1] for i in indexes), default=None)
+        dates = max((i for i in indexes if i[-1] == last), key=len, default=pd.DatetimeIndex([]))[-60:]
         for i, (sym, (live, bars)) in enumerate(data.items()):
             try:
                 r = analyze(sym, live, bars)
@@ -298,8 +302,9 @@ def run_scan(name):
             for i, (r, e) in enumerate(zip(missing, ex.map(lambda r: earnings_date(r["symbol"]), missing))):
                 r["earnings"] = e
                 JOB["done"] = i + 1
-        for r in cands:
-            r["reason"] = judge(r)
+        date = max((r["date"] for r in rows), default=str(dt.date.today()))
+        for r in cands:                           # halted or delisted: the last candle is old
+            r["reason"] = "אין מסחר עדכני במניה" if r["date"] < date else judge(r)
         good = sorted([r for r in cands if r["reason"] is None], key=rank_key)
         JOB.update(phase="בודק באיזו בורסה כל מניה", done=0, total=len(good))
         with ThreadPoolExecutor(6) as ex:
@@ -307,7 +312,6 @@ def run_scan(name):
                 r["exchange"] = e
                 JOB["done"] = i + 1
         bad = sorted([r for r in cands if r["reason"]], key=rank_key)
-        date = max((r["date"] for r in rows), default=str(dt.date.today()))
         result = {"universe": name, "scanned": len(rows), "counts": counts, "candle_date": date,
                   "made": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "good": good, "out": bad}
         save(os.path.join(DATA, f"scan_{dt.date.today()}.json"), result)
